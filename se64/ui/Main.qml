@@ -12,8 +12,8 @@ import QtQuick.Effects
 Window {
     id: r
 
-    minimumWidth: 1280
-    minimumHeight: 720
+    minimumWidth: 1600
+    minimumHeight: 900
 
     color: "transparent"
     flags: Qt.FramelessWindowHint | Qt.Window

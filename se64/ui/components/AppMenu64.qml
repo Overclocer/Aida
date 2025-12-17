@@ -32,13 +32,13 @@ Item {
         anchors {
             top: parent.top
         }
-        x: menuBarHoverHandler.hovered ? 17 : -80
+        x: menuBarHoverHandler.hovered ? 17 : -90
         width: parent.width
         height: 40
         text: "SE32"
         color: Dark64.colorPrimaryText
         font.family: Dark64.fontTitle.name
-        font.pointSize: 17.5
+        font.pointSize: 18
         font.weight: 800
 
         Behavior on x {

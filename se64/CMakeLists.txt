@@ -6,6 +6,12 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTORCC ON)
 set(QT_QML_GENERATE_QMLLS_INI ON)
+# Set the build output location to a common directory
+set(CMAKE_ARCHIVE_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/build)
+set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/build)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/build)
+
+add_subdirectory(libs/OpenXLSX)
 
 find_package(Qt6 REQUIRED COMPONENTS Quick)
 
@@ -23,10 +29,6 @@ qt_add_qml_module(appse64
     VERSION 1.0
     QML_FILES
         ui/Main.qml
-
-
-
-
         ui/style/Dark64.qml
     RESOURCES
         RESOURCES res/res.qrc
@@ -40,6 +42,7 @@ qt_add_qml_module(appse64
         QML_FILES ui/pages/SQL64.qml
         QML_FILES ui/pages/Settings64.qml
         QML_FILES ui/pages/Help64.qml
+        QML_FILES ui/components/Menu64.qml
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
@@ -54,7 +57,7 @@ set_target_properties(appse64 PROPERTIES
 )
 
 target_link_libraries(appse64
-    PRIVATE Qt6::Quick
+    PRIVATE Qt6::Quick OpenXLSX::OpenXLSX
 )
 
 include(GNUInstallDirs)
