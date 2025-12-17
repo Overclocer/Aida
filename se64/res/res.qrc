@@ -1,0 +1,35 @@
+<RCC>
+    <qresource prefix="/icons">
+        <file>icon/close.svg</file>
+        <file>icon/fullscreen.svg</file>
+        <file>icon/line.svg</file>
+        <file>icon/app.svg</file>
+        <file>icon/database.svg</file>
+        <file>icon/excel.svg</file>
+        <file>icon/help.svg</file>
+        <file>icon/home.svg</file>
+        <file>icon/settings.svg</file>
+        <file>icon/template.svg</file>
+    </qresource>
+    <qresource prefix="/fonts">
+        <file>fonts/Inter_18pt-Black.ttf</file>
+        <file>fonts/Inter_18pt-BlackItalic.ttf</file>
+        <file>fonts/Inter_18pt-Bold.ttf</file>
+        <file>fonts/Inter_18pt-BoldItalic.ttf</file>
+        <file>fonts/Inter_18pt-ExtraBold.ttf</file>
+        <file>fonts/Inter_18pt-ExtraBoldItalic.ttf</file>
+        <file>fonts/Inter_18pt-ExtraLight.ttf</file>
+        <file>fonts/Inter_18pt-ExtraLightItalic.ttf</file>
+        <file>fonts/Inter_18pt-Italic.ttf</file>
+        <file>fonts/Inter_18pt-Light.ttf</file>
+        <file>fonts/Inter_18pt-LightItalic.ttf</file>
+        <file>fonts/Inter_18pt-Medium.ttf</file>
+        <file>fonts/Inter_18pt-MediumItalic.ttf</file>
+        <file>fonts/Inter_18pt-Regular.ttf</file>
+        <file>fonts/Inter_18pt-SemiBold.ttf</file>
+        <file>fonts/Inter_18pt-SemiBoldItalic.ttf</file>
+        <file>fonts/Inter_18pt-Thin.ttf</file>
+        <file>fonts/Inter_18pt-ThinItalic.ttf</file>
+        <file>fonts/akira.otf</file>
+    </qresource>
+</RCC>
