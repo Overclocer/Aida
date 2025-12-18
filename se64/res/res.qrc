@@ -10,6 +10,12 @@
         <file>icon/home.svg</file>
         <file>icon/settings.svg</file>
         <file>icon/template.svg</file>
+        <file>icon/add.svg</file>
+        <file>icon/copy.svg</file>
+        <file>icon/delete.svg</file>
+        <file>icon/delete_all.svg</file>
+        <file>icon/refresh.svg</file>
+        <file>icon/range.svg</file>
     </qresource>
     <qresource prefix="/fonts">
         <file>fonts/Inter_18pt-Black.ttf</file>

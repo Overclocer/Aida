@@ -3,6 +3,7 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import QtQuick.Dialogs
 import QtQuick.Effects
+import QtQuick.VectorImage
 
 ColumnLayout {
     id: root
@@ -54,26 +55,71 @@ ColumnLayout {
         Layout.leftMargin: 50
         spacing: 0
 
-        Menu64 {
+        Item {
             Layout.fillHeight: true
-            Layout.preferredWidth: 280
+            Layout.preferredWidth: 210
+
+            ColumnLayout {
+                anchors {
+                    top: parent.top
+                    right: parent.right
+                    left: parent.left
+                    bottom: parent.bottom
+                    rightMargin: 10
+                    topMargin: 30
+                }
+
+                Button64 {
+                    text: "Загрузить файл"
+                    spacing: 15
+                    icon.width: 30
+                    icon.height: 30
+                    font.pointSize: 12
+                    padding: 9
+                    rightPadding: 15
+                    backgroundColor: Dark64.colorAccent
+                    backgroundBorderColor: Dark64.colorBorder
+                    backgroundBorderWidth: Dark64.sizeBorder
+                    icon.source: "qrc:/icons/icon/excel.svg"
+                }
+
+                Button64 {
+                    text: "Соотнесения"
+                    spacing: 25
+                    icon.width: 30
+                    icon.height: 30
+                    rightPadding: 25
+                    font.pointSize: 12
+                    padding: 9
+                    active: true
+                    Layout.topMargin: 15
+                }
+
+                Item {
+                    Layout.fillWidth: true
+                    Layout.fillHeight: true
+                }
+            }
         }
 
         Rectangle {
             color: Dark64.colorBorder
-            Layout.fillHeight: true
             Layout.preferredWidth: Dark64.sizeBorder
+            Layout.fillHeight: true
         }
 
-        Item {
+        StackLayout {
+            id: stack
             Layout.fillHeight: true
             Layout.fillWidth: true
-        }
+            Layout.bottomMargin: 30
+            Layout.topMargin: 30
+            Layout.leftMargin: 30
+            Layout.rightMargin: 30
 
-        Rectangle {
-            color: "blue"
-            Layout.fillHeight: true
-            Layout.preferredWidth: 340
+            currentIndex: 0
+
+            ExcelMatching64 {}
         }
     }
 }

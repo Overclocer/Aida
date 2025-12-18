@@ -154,27 +154,23 @@ Rectangle {
             }
         }
 
-        IconButton64 {
+        Button64 {
             id: windowClose
             anchors.right: parent.right
             width: parent.iconWidth
             height: parent.iconHeight
             icon.source: "qrc:/icons/icon/close.svg"
-            leftPadding: parent.iconPadding
-            rightPadding: parent.iconPadding
-
+            padding: 5
             onClicked: root.window.close()
         }
 
-        IconButton64 {
+        Button64 {
             id: windowCollapse
             anchors.right: windowClose.left
             width: parent.iconWidth
             height: parent.iconHeight
+            padding: 5
             icon.source: "qrc:/icons/icon/fullscreen.svg"
-            leftPadding: parent.iconPadding
-            rightPadding: parent.iconPadding
-
             onClicked: {
                 if (root.window.visibility === Window.Maximized)
                     root.window.showNormal();
@@ -183,14 +179,13 @@ Rectangle {
             }
         }
 
-        IconButton64 {
+        Button64 {
             id: windowHide
             anchors.right: windowCollapse.left
             width: parent.iconWidth
             height: parent.iconHeight
             icon.source: "qrc:/icons/icon/line.svg"
-            leftPadding: parent.iconPadding
-            rightPadding: parent.iconPadding
+            padding: 5
 
             onClicked: root.window.showMinimized()
         }

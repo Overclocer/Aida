@@ -6,7 +6,8 @@ Rectangle {
     property bool active: false
     property string text: ""
     property string iconPath: ""
-    property string ref: ""
+
+    signal clicked
 
     width: parent.width
     height: 46
@@ -56,24 +57,32 @@ Rectangle {
         }
     ]
 
+    TapHandler {
+        onTapped: {
+            root.clicked();
+        }
+    }
+
     HoverHandler {
         id: hoverHandler
     }
 
-    IconButton64 {
+    IconButtonNoText64 {
         id: i
 
         anchors {
             left: parent.left
         }
 
-        width: 46
-        height: 46
-        icon.width: 30
-        icon.height: 30
-        padding: 8
+        width: root.iconPath !== "" ? root.height : 0
+        height: root.iconPath !== "" ? root.height : 0
+        icon.width: root.iconPath !== "" ? root.height - 16 : 0
+        icon.height: root.iconPath !== "" ? root.height - 16 : 0
+        visible: root.iconPath !== ""
+        padding: root.iconPath !== "" ? 8 : 0
         icon.source: root.iconPath
         hoverEnabled: false
+        enabled: false
     }
 
     Text {
