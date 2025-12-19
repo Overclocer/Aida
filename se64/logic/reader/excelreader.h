@@ -12,32 +12,14 @@ class ExcelReader : public Aida::Reader::IReader
     ExcelReader();
     ~ExcelReader() override;
 
-    /*!
-     * @brief Установить имя эксель файла для работы с ним
-     */
-    void setFileName(const std::string& fileName);
+    std::string getFileName();
+    void setFilePath(const std::string& fileName);
 
-    /*!
-     * @brief Получить имена всех страниц эксель книги.
-     */
     std::vector<std::string> getWorkSheetsName() const;
-
-    /*!
-     * @brief Установить имя рабочей эксель страницы.
-     * В рамках этой страницы будут проводится все операции.
-     */
     bool setWorkSheetName(const std::string& wsName);
 
-    /*!
-     * @brief Установить имя рабочей эксель страницы.
-     * В рамках этой страницы будут проводится все операции.
-     */
     bool setHeadersRange(const std::string& range);
 
-    /*!
-     * @brief Открыть эксель файл на чтение.
-     * @warning Обязательно перед открытием установить имя файла!
-     */
     bool open() override;
 
     bool isOpen() const override;
@@ -50,7 +32,7 @@ class ExcelReader : public Aida::Reader::IReader
     bool back() override;
 
   private:
-    std::string _fileName;
+    std::string _filePath;
     std::string _wsName;
     OpenXLSX::XLDocument _doc;
 

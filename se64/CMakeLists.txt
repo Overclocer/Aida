@@ -30,9 +30,9 @@ qt_add_qml_module(appse64
         ui/style/Dark64.qml
     RESOURCES
         RESOURCES res/res.qrc
-        QML_FILES ui/components/IconButtonNoText64.qml
+        QML_FILES
         QML_FILES ui/components/AppFrame64.qml
-        QML_FILES ui/components/Menu64.qml
+        QML_FILES
         QML_FILES
         QML_FILES ui/pages/Home64.qml
         QML_FILES ui/pages/Template64.qml
@@ -41,14 +41,20 @@ qt_add_qml_module(appse64
         QML_FILES ui/pages/Settings64.qml
         QML_FILES ui/pages/Help64.qml
         QML_FILES
-        QML_FILES ui/components/MenuItem64.qml
-        QML_FILES ui/components/IconButton64.qml
-        QML_FILES ui/pages/components/ExcelMatching64.qml
+        QML_FILES
+        QML_FILES
+        QML_FILES ui/pages/components/excel/ExcelMatching64.qml
         QML_FILES
         QML_FILES ui/components/Button64.qml
         SOURCES logic/generator/igenerator.h
         SOURCES logic/reader/ireader.h
         SOURCES logic/reader/excelreader.h logic/reader/excelreader.cpp
+        SOURCES logic/storage/storage.h logic/storage/storage.cpp
+        SOURCES logic/presenter/factorypresenter.h logic/presenter/factorypresenter.cpp
+        SOURCES logic/presenter/excel/pexcel.h logic/presenter/excel/pexcel.cpp
+        SOURCES logic/presenter/excel/matching/pexcelmathcing.h logic/presenter/excel/matching/pexcelmathcing.cpp
+        QML_FILES ui/pages/components/excel/ExcelRangeColumn64.qml
+        QML_FILES ui/components/ComboBox64.qml
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
@@ -72,6 +78,10 @@ target_include_directories(appse64 PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/logic"
     "${CMAKE_CURRENT_SOURCE_DIR}/logic/generator"
     "${CMAKE_CURRENT_SOURCE_DIR}/logic/reader"
+    "${CMAKE_CURRENT_SOURCE_DIR}/logic/storage"
+    "${CMAKE_CURRENT_SOURCE_DIR}/logic/presenter"
+    "${CMAKE_CURRENT_SOURCE_DIR}/logic/presenter/excel"
+    "${CMAKE_CURRENT_SOURCE_DIR}/logic/presenter/excel/matching"
 )
 
 include(GNUInstallDirs)

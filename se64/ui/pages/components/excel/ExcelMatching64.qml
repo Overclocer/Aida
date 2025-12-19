@@ -5,6 +5,16 @@ import QtQuick.Effects
 Item {
     id: root
 
+    property PExcelMathcing presenter: FactoryPresenter.createExcelMatching(this)
+
+    ExcelRangeColumn64 {
+        id: confirmDialog
+        //text: "Удалить файл?"
+
+        //onAccepted: console.log("Удалено")
+        //onRejected: console.log("Отменено")
+    }
+
     Rectangle {
         id: content
 
@@ -85,6 +95,7 @@ Item {
                     text: "Обновить Figma"
                     rightPadding: 10
                     icon.source: "qrc:/icons/icon/refresh.svg"
+                    enabled: root.presenter.fileOpened
                 }
             }
         }
@@ -123,6 +134,7 @@ Item {
                     icon.height: 24
 
                     icon.source: "qrc:/icons/icon/add.svg"
+                    enabled: root.presenter.fileOpened
                 }
 
                 Button64 {
@@ -132,6 +144,7 @@ Item {
                     icon.height: 24
 
                     icon.source: "qrc:/icons/icon/delete.svg"
+                    enabled: root.presenter.fileOpened
                 }
 
                 Button64 {
@@ -141,6 +154,7 @@ Item {
                     icon.height: 24
 
                     icon.source: "qrc:/icons/icon/delete_all.svg"
+                    enabled: root.presenter.fileOpened
                 }
             }
         }
@@ -179,6 +193,7 @@ Item {
                     text: "Обновить Excel"
                     rightPadding: 10
                     icon.source: "qrc:/icons/icon/refresh.svg"
+                    enabled: root.presenter.fileOpened
                 }
 
                 Rectangle {
@@ -196,6 +211,10 @@ Item {
                     text: "Задать диапазон Excel"
                     rightPadding: 10
                     icon.source: "qrc:/icons/icon/range.svg"
+                    enabled: root.presenter.fileOpened
+                    onClicked: {
+                        confirmDialog.open();
+                    }
                 }
             }
         }

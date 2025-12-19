@@ -1,7 +1,7 @@
 #include <QGuiApplication>
 #include <QQmlApplicationEngine>
 
-#include "excelreader.h"
+#include "storage.h"
 
 int main(int argc, char* argv[])
 {
@@ -16,12 +16,11 @@ int main(int argc, char* argv[])
         Qt::QueuedConnection);
     engine.loadFromModule("se64", "Main");
 
-    Aida::Reader::Excel::ExcelReader read = Aida::Reader::Excel::ExcelReader();
-    read.setFileName("test.xlsx");
-    read.open();
-    read.setWorkSheetName("Sheet4");
-    read.setHeadersRange("B7:F7");
-    qDebug() << read.getHeaderNames();
+    Storage* storage = Storage::instance();
 
-    return app.exec();
+    int result = app.exec();
+
+    storage->deleteInstance();
+
+    return result;
 }

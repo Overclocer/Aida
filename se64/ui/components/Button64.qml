@@ -18,7 +18,7 @@ Button {
     states: [
         State {
             name: "hovered"
-            when: root.hovered && !root.active
+            when: root.hovered && !root.active && root.enabled
             PropertyChanges {
                 target: root
                 palette.buttonText: Dark64.colorPrimaryText
@@ -31,7 +31,7 @@ Button {
         },
         State {
             name: "free"
-            when: !root.hovered && !root.active
+            when: !root.hovered && !root.active && root.enabled
             PropertyChanges {
                 target: root
                 palette.buttonText: Dark64.colorSecondaryText
@@ -44,7 +44,7 @@ Button {
         },
         State {
             name: "active"
-            when: root.active
+            when: root.active && root.enabled
             PropertyChanges {
                 target: root
                 palette.buttonText: Dark64.colorPrimaryText
@@ -53,6 +53,24 @@ Button {
             PropertyChanges {
                 target: root
                 icon.color: Dark64.colorIconActive
+            }
+        },
+        State {
+            name: "disabled"
+            when: !root.enabled
+            PropertyChanges {
+                target: root
+                palette.buttonText: Dark64.colorSecondaryText
+            }
+
+            PropertyChanges {
+                target: root
+                icon.color: Dark64.colorIconInactive
+            }
+
+            PropertyChanges {
+                target: root
+                opacity: 0.3
             }
         }
     ]
@@ -66,6 +84,13 @@ Button {
 
     Behavior on palette.buttonText {
         ColorAnimation {
+            duration: Dark64.baseAnimationMS
+            easing.type: Easing.InOutCubic
+        }
+    }
+
+    Behavior on opacity {
+        NumberAnimation {
             duration: Dark64.baseAnimationMS
             easing.type: Easing.InOutCubic
         }

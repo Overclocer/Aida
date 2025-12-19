@@ -11,7 +11,7 @@ QtObject {
     readonly property color colorIconActive: "#E0E0E0"
     readonly property color colorIconInactive: "#595959"
     readonly property color colorShadow: "#60000000"
-    readonly property color colorAccent: "#262626"
+    readonly property color colorAccent: "#212121"
     readonly property color colorAccent2: "red"
 
     readonly property int sizeBorder: 2

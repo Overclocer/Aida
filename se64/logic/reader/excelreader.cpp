@@ -1,6 +1,7 @@
 #include "excelreader.h"
 
 #include <QDebug>
+#include <filesystem>
 
 using namespace Aida::Reader::Excel;
 
@@ -27,9 +28,15 @@ std::vector<std::string> ExcelReader::getWorkSheetsName() const
     return result;
 }
 
-void ExcelReader::setFileName(const std::string& fileName)
+std::string ExcelReader::getFileName()
 {
-    _fileName = fileName;
+    std::string filename = std::filesystem::path(_filePath).filename().string();
+    return filename;
+}
+
+void ExcelReader::setFilePath(const std::string& filepath)
+{
+    _filePath = filepath;
 }
 
 bool ExcelReader::setWorkSheetName(const std::string& wsName)
@@ -66,7 +73,7 @@ bool ExcelReader::open()
 {
     try
     {
-        _doc.open(_fileName);
+        _doc.open(_filePath);
     }
     catch (...)
     {
@@ -90,6 +97,7 @@ bool ExcelReader::isOpen() const
 void ExcelReader::close()
 {
     _doc.close();
+    _filePath = "";
 }
 
 std::vector<std::string> ExcelReader::getHeaderNames()

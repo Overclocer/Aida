@@ -7,6 +7,17 @@ import QtQuick.VectorImage
 
 ColumnLayout {
     id: root
+
+    property PExcel presenter: FactoryPresenter.createExcel(this)
+
+    Connections {
+        target: root.presenter
+
+        function onFileOpenedChanged() {
+            matching.presenter.fileOpenedChanged();
+        }
+    }
+
     spacing: 0
 
     Item {
@@ -69,8 +80,20 @@ ColumnLayout {
                     topMargin: 30
                 }
 
+                FileDialog {
+                    id: fileDialog
+                    title: "Выберите файл"
+                    fileMode: FileDialog.OpenFile
+                    nameFilters: ["Excel (*.xlsx)", "Все файлы (*)"]
+
+                    onAccepted: {
+                        root.presenter.openFile(selectedFile);
+                    }
+                }
+
                 Button64 {
-                    text: "Загрузить файл"
+                    Layout.fillWidth: true
+                    text: root.presenter.fileOpened ? root.presenter.fileName : "Загрузить"
                     spacing: 15
                     icon.width: 30
                     icon.height: 30
@@ -81,6 +104,11 @@ ColumnLayout {
                     backgroundBorderColor: Dark64.colorBorder
                     backgroundBorderWidth: Dark64.sizeBorder
                     icon.source: "qrc:/icons/icon/excel.svg"
+                    Layout.rightMargin: 15
+
+                    onClicked: {
+                        fileDialog.open();
+                    }
                 }
 
                 Button64 {
@@ -98,6 +126,28 @@ ColumnLayout {
                 Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
+                }
+
+                Button64 {
+                    Layout.fillWidth: true
+                    text: "Закончить"
+                    spacing: 15
+                    icon.width: 30
+                    icon.height: 30
+                    font.pointSize: 12
+                    padding: 9
+                    rightPadding: 15
+                    backgroundColor: Dark64.colorAccent
+                    backgroundBorderColor: Dark64.colorBorder
+                    backgroundBorderWidth: Dark64.sizeBorder
+                    icon.source: "qrc:/icons/icon/excel.svg"
+                    Layout.bottomMargin: 30
+                    Layout.rightMargin: 15
+                    enabled: root.presenter.fileOpened
+
+                    onClicked: {
+                        root.presenter.closeFile();
+                    }
                 }
             }
         }
@@ -119,7 +169,9 @@ ColumnLayout {
 
             currentIndex: 0
 
-            ExcelMatching64 {}
+            ExcelMatching64 {
+                id: matching
+            }
         }
     }
 }
