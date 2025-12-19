@@ -8,10 +8,9 @@ import QtQuick.Layouts
 Popup {
     id: root
 
-    //property alias text: message.text
+    property alias wsNames: selectWsName.model
 
-    signal accepted
-    signal rejected
+    signal accepted(wsName: string, range: string)
 
     width: 600
     height: content.implicitHeight
@@ -123,7 +122,7 @@ Popup {
                 }
 
                 Text {
-                    text: "Выберите активный рабочий лист"
+                    text: "Выберите рабочий лист"
                     font.family: Dark64.fontMedium.name
                     font.pointSize: 10
                     color: Dark64.colorSecondaryText
@@ -135,6 +134,7 @@ Popup {
             }
 
             ComboBox64 {
+                id: selectWsName
                 Layout.preferredWidth: 200
                 Layout.preferredHeight: 40
 
@@ -167,7 +167,7 @@ Popup {
                 }
 
                 Text {
-                    text: "Мяу-мяу-мяу..."
+                    text: "Укажите диапазон заголовка"
                     font.family: Dark64.fontMedium.name
                     font.pointSize: 10
                     color: Dark64.colorSecondaryText
@@ -178,11 +178,34 @@ Popup {
                 Layout.fillWidth: true
             }
 
-            ComboBox64 {
+            TextField64 {
+                id: range
                 Layout.preferredWidth: 200
                 Layout.preferredHeight: 40
+                placeholderText: "A1:B2"
+            }
+        }
 
-                model: ["test", "test1"]
+        Rectangle {
+            Layout.preferredHeight: 40
+            Layout.preferredWidth: 120
+            Layout.alignment: Qt.AlignHCenter
+            Layout.bottomMargin: 25
+            Layout.rightMargin: 15
+            color: Dark64.colorAccent
+            radius: 10
+            border.color: Dark64.colorBorder
+            border.width: Dark64.sizeBorder
+
+            Button64 {
+                anchors.fill: parent
+                text: "Сохранить"
+                display: AbstractButton.TextOnly
+
+                onClicked: {
+                    root.accepted(selectWsName.currentText, range.text);
+                    root.close();
+                }
             }
         }
 

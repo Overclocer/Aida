@@ -14,6 +14,13 @@ ComboBox {
         border.width: Dark64.sizeBorder
         color: Dark64.colorAccent
         radius: 10
+
+        Behavior on border.color {
+            NumberAnimation {
+                duration: Dark64.baseAnimationMS
+                easing.type: Easing.InOutCubic
+            }
+        }
     }
 
     contentItem: Text {
@@ -97,6 +104,7 @@ ComboBox {
                 easing.type: Easing.InOutCubic
             }
         }
+
         Behavior on opacity {
             NumberAnimation {
                 duration: Dark64.baseAnimationMS

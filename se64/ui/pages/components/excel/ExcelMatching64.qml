@@ -8,14 +8,22 @@ Item {
     property PExcelMathcing presenter: FactoryPresenter.createExcelMatching(this)
 
     ExcelRangeColumn64 {
-        id: confirmDialog
-        //text: "Удалить файл?"
+        id: rangeDialog
+        wsNames: root.presenter.wsNames
 
-        //onAccepted: console.log("Удалено")
-        //onRejected: console.log("Отменено")
+        onAccepted: function (wsName, range) {
+            root.presenter.setActiveWsName(wsName);
+            root.presenter.setRange(range);
+            root.presenter.columnsNamesChanged();
+        }
     }
 
-    Rectangle {
+    ExcelAddMatching64 {
+        id: addMatchingDialog
+        columnsNames: root.presenter.columnsNames
+    }
+
+    Item {
         id: content
 
         anchors {
@@ -27,22 +35,224 @@ Item {
             bottomMargin: 30
         }
 
-        border.color: Dark64.colorBorder
-        border.width: Dark64.sizeBorder
-        color: Dark64.colorBackground
-        radius: 10
+        ListModel {
+            id: models
+            ListElement {
+                name: "Bill Smith"
+                number: "555 3264"
+            }
+            ListElement {
+                name: "John Brown"
+                number: "555 8426"
+            }
+            ListElement {
+                name: "Sam Wise"
+                number: "555 0473"
+            }
+            ListElement {
+                name: "Bill Smith"
+                number: "555 3264"
+            }
+            ListElement {
+                name: "John Brown"
+                number: "555 8426"
+            }
+            ListElement {
+                name: "Sam Wise"
+                number: "555 0473"
+            }
+            ListElement {
+                name: "Bill Smith"
+                number: "555 3264"
+            }
+            ListElement {
+                name: "John Brown"
+                number: "555 8426"
+            }
+            ListElement {
+                name: "Sam Wise"
+                number: "555 0473"
+            }
+        }
 
-        RectangularShadow {
-            anchors.fill: parent
-            antialiasing: true
-            z: -1
-            radius: Math.max(parent.topLeftRadius, parent.bottomRightRadius)
-            blur: Dark64.blurShadow
-            spread: 0
-            color: Dark64.colorShadow
-            cached: true
-            offset.x: 0
-            offset.y: 0
+        Rectangle {
+            anchors.fill: header
+            color: Dark64.colorAccent
+            radius: 10
+        }
+
+        RowLayout {
+            id: header
+            anchors {
+                top: parent.top
+                right: parent.right
+                left: parent.left
+            }
+
+            height: 50
+
+            Text {
+                font.family: Dark64.fontSemiBold.name
+                font.pointSize: 11.5
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+                Layout.preferredWidth: 2
+                color: Dark64.colorSecondaryText
+                font.weight: 600
+                text: "Номер"
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+
+            Text {
+                font.family: Dark64.fontSemiBold.name
+                font.weight: 600
+                font.pointSize: 11.5
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+                Layout.preferredWidth: 4
+                color: Dark64.colorSecondaryText
+                text: "Тип"
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+
+            Text {
+                font.family: Dark64.fontSemiBold.name
+                font.weight: 600
+                font.pointSize: 11.5
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+                Layout.preferredWidth: 4
+                color: Dark64.colorSecondaryText
+                text: "Параметры вставки изображения"
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+
+            Text {
+                font.family: Dark64.fontSemiBold.name
+                font.weight: 600
+                font.pointSize: 11.5
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+                Layout.preferredWidth: 4
+                color: Dark64.colorSecondaryText
+                text: "Excel колонка"
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+
+            Text {
+                font.family: Dark64.fontSemiBold.name
+                font.weight: 600
+                font.pointSize: 11.5
+                Layout.fillHeight: true
+                Layout.fillWidth: true
+                Layout.preferredWidth: 4
+                color: Dark64.colorSecondaryText
+                text: "Figma компонент"
+                horizontalAlignment: Text.AlignHCenter
+                verticalAlignment: Text.AlignVCenter
+            }
+        }
+
+        ListView {
+            anchors {
+                top: header.bottom
+                right: parent.right
+                left: parent.left
+                bottom: parent.bottom
+            }
+
+            model: models
+            clip: true
+
+            delegate: Item {
+                width: parent.width
+                height: 50 + Dark64.sizeBorder
+
+                RowLayout {
+                    anchors {
+                        top: parent.top
+                        right: parent.right
+                        left: parent.left
+                        bottom: contentDelimeter.top
+                    }
+
+                    Text {
+                        font.family: Dark64.fontMedium.name
+                        font.pointSize: 11.5
+                        Layout.fillHeight: true
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 2
+                        color: Dark64.colorSecondaryText
+                        text: "1"
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+
+                    Text {
+                        font.family: Dark64.fontMedium.name
+                        font.pointSize: 11.5
+                        Layout.fillHeight: true
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 4
+                        color: Dark64.colorSecondaryText
+                        text: "Изображение"
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+
+                    Text {
+                        font.family: Dark64.fontMedium.name
+                        font.pointSize: 11.5
+                        Layout.fillHeight: true
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 4
+                        color: Dark64.colorSecondaryText
+                        text: "FILL"
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+
+                    Text {
+                        font.family: Dark64.fontMedium.name
+                        font.pointSize: 11.5
+                        Layout.fillHeight: true
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 4
+                        color: Dark64.colorSecondaryText
+                        text: "MYMAY"
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+
+                    Text {
+                        font.family: Dark64.fontMedium.name
+                        font.pointSize: 11.5
+                        Layout.fillHeight: true
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 4
+                        color: Dark64.colorSecondaryText
+                        text: "myamya"
+                        horizontalAlignment: Text.AlignHCenter
+                        verticalAlignment: Text.AlignVCenter
+                    }
+                }
+
+                Rectangle {
+                    id: contentDelimeter
+                    anchors {
+                        bottom: parent.bottom
+                        right: parent.right
+                        left: parent.left
+                    }
+
+                    color: Dark64.colorBorder
+                    height: Dark64.sizeBorder
+                }
+            }
         }
     }
 
@@ -135,6 +345,10 @@ Item {
 
                     icon.source: "qrc:/icons/icon/add.svg"
                     enabled: root.presenter.fileOpened
+
+                    onClicked: {
+                        addMatchingDialog.open();
+                    }
                 }
 
                 Button64 {
@@ -213,7 +427,7 @@ Item {
                     icon.source: "qrc:/icons/icon/range.svg"
                     enabled: root.presenter.fileOpened
                     onClicked: {
-                        confirmDialog.open();
+                        rangeDialog.open();
                     }
                 }
             }

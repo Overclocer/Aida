@@ -15,7 +15,7 @@ class ExcelReader : public Aida::Reader::IReader
     std::string getFileName();
     void setFilePath(const std::string& fileName);
 
-    std::vector<std::string> getWorkSheetsName() const;
+    std::vector<std::string> getWorkSheetsNames() const;
     bool setWorkSheetName(const std::string& wsName);
 
     bool setHeadersRange(const std::string& range);

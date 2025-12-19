@@ -15,6 +15,7 @@ ColumnLayout {
 
         function onFileOpenedChanged() {
             matching.presenter.fileOpenedChanged();
+            matching.presenter.wsNamesChanged();
         }
     }
 

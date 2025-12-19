@@ -17,7 +17,7 @@ ExcelReader::~ExcelReader()
     };
 }
 
-std::vector<std::string> ExcelReader::getWorkSheetsName() const
+std::vector<std::string> ExcelReader::getWorkSheetsNames() const
 {
     std::vector<std::string> result = {};
 

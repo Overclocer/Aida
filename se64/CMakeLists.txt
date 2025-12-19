@@ -55,6 +55,8 @@ qt_add_qml_module(appse64
         SOURCES logic/presenter/excel/matching/pexcelmathcing.h logic/presenter/excel/matching/pexcelmathcing.cpp
         QML_FILES ui/pages/components/excel/ExcelRangeColumn64.qml
         QML_FILES ui/components/ComboBox64.qml
+        QML_FILES ui/components/TextField64.qml
+        QML_FILES ui/pages/components/excel/ExcelAddMatching64.qml
 )
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
