@@ -16,10 +16,10 @@ class IGenerator
 
     virtual void close() = 0;
 
-    virtual std::vector<std::string> getHeaderNames() = 0;
-    virtual std::map<std::string, std::string> getData() = 0;
-    virtual bool next() = 0;
-    virtual bool back() = 0;
+    // virtual std::vector<std::string> getHeaderNames() = 0;
+    // virtual std::map<std::string, std::string> getData() = 0;
+    // virtual bool next() = 0;
+    // virtual bool back() = 0;
 
   protected:
     IGenerator() = default;

@@ -236,23 +236,13 @@ Window {
                 offset.y: -2
             }
 
-            Item {
-                id: header
-                anchors {
-                    top: parent.top
-                    right: parent.right
-                    left: parent.left
-                }
-                height: 50
-            }
-
             StackLayout {
                 id: stack
 
                 currentIndex: 0
 
                 anchors {
-                    top: header.bottom
+                    top: parent.top
                     right: parent.right
                     left: parent.left
                     bottom: parent.bottom
@@ -267,6 +257,7 @@ Window {
                         }
                     }
                 }
+
                 Template64 {
                     opacity: stack.currentIndex === 1 ? 1 : 0
                     Behavior on opacity {
@@ -276,6 +267,7 @@ Window {
                         }
                     }
                 }
+
                 Excel64 {
                     opacity: stack.currentIndex === 2 ? 1 : 0
                     Behavior on opacity {
@@ -285,6 +277,7 @@ Window {
                         }
                     }
                 }
+
                 SQL64 {
                     opacity: stack.currentIndex === 3 ? 1 : 0
                     Behavior on opacity {
@@ -294,6 +287,7 @@ Window {
                         }
                     }
                 }
+
                 Settings64 {
                     opacity: stack.currentIndex === 4 ? 1 : 0
                     Behavior on opacity {
@@ -303,6 +297,7 @@ Window {
                         }
                     }
                 }
+
                 Help64 {
                     opacity: stack.currentIndex === 5 ? 1 : 0
                     Behavior on opacity {
