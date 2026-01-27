@@ -5,11 +5,7 @@
 #include <string>
 #include <vector>
 
-/*!
- * @brief The IReader class
- * Интерфейс мехназима извлечения исходных данных для генератора контента.
- */
-namespace Aida::Reader
+namespace Aida
 {
 class IReader
 {
@@ -21,19 +17,27 @@ class IReader
 
     virtual ~IReader() = default;
 
-    virtual bool open() = 0;
-    virtual bool isOpen() const = 0;
-
+    virtual std::string getFileName() const = 0;
+    virtual bool open(const std::string& filePath) = 0;
     virtual void close() = 0;
 
-    virtual std::vector<std::string> getHeaderNames() = 0;
-    virtual std::map<std::string, std::string> getData() = 0;
+    virtual bool isOpen() const = 0;
+
+    virtual std::vector<std::string> getSources() const = 0;
+    virtual bool setSource(const std::string& source) = 0;
+
+    virtual std::string getCondition() const = 0;
+    virtual bool setCondition(const std::string& condition) = 0;
+
+    virtual std::vector<std::string> getColumnNames() = 0;
+    virtual std::map<std::string, std::string> getColumnData() = 0;
+
     virtual bool next() = 0;
     virtual bool back() = 0;
 
   protected:
     IReader() = default;
 };
-} // namespace Aida::Reader
+} // namespace Aida
 
 #endif // IREADER_H

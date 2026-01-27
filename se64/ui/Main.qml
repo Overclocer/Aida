@@ -12,8 +12,8 @@ import QtQuick.Effects
 Window {
     id: r
 
-    minimumWidth: 1600
-    minimumHeight: 900
+    minimumWidth: 1280
+    minimumHeight: 720
 
     color: "transparent"
     flags: Qt.FramelessWindowHint | Qt.Window
@@ -21,148 +21,103 @@ Window {
     visible: true
 
     AppFrame64 {
+        id: root
+
         window: r
 
+        namePage: "главная"
+
         Item {
-            id: menuBar64
-
-            readonly property int sizeFull: 260
-            readonly property int sizeCollapsed: 80
-
-            property Button64 activeItem: defaultActive
+            id: menuWrap
 
             anchors {
                 top: parent.top
-                left: parent.left
                 bottom: parent.bottom
-
-                bottomMargin: Dark64.sizeBorderRadius
-                topMargin: Dark64.sizeBorderRadius
+                left: parent.left
             }
 
-            width: menuBarHoverHandler.hovered ? sizeFull : sizeCollapsed
-
-            Behavior on width {
-                NumberAnimation {
-                    duration: Dark64.baseAnimationMS
-                    easing.type: Easing.InOutCubic
-                }
-            }
-
-            HoverHandler {
-                id: menuBarHoverHandler
-            }
-
-            Text {
-                id: appTitle
-                anchors {
-                    top: parent.top
-                }
-                x: menuBarHoverHandler.hovered ? 17 : -90
-                width: parent.width
-                height: 40
-                text: "AIDA"
-                color: Dark64.colorPrimaryText
-                font.family: Dark64.fontTitle.name
-                font.pointSize: 18
-                font.weight: 800
-
-                Behavior on x {
-                    NumberAnimation {
-                        duration: Dark64.baseAnimationMS
-                        easing.type: Easing.InOutCubic
-                    }
-                }
-            }
+            width: 42
 
             ColumnLayout {
-                anchors {
-                    top: appTitle.bottom
-                    right: parent.right
-                    left: parent.left
-                    bottom: parent.bottom
-                    topMargin: 15
-                }
+                id: menu
 
-                width: parent.width
-                spacing: 0
+                property int activeIndex: 0
+
+                anchors.fill: parent
+                anchors.margins: 6
+                spacing: 7
 
                 Button64 {
                     id: defaultActive
-                    text: "Главная"
-                    spacing: 25
-                    icon.width: 30
-                    icon.height: 30
-                    leftPadding: 25
-                    rightPadding: 25
+
+                    readonly property int index: 0
+
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: width
                     icon.source: "qrc:/icons/icon/home.svg"
-                    font.pointSize: 12
-                    padding: 9
-                    active: true
+                    padding: 1
+                    backgroundRadius: 4
+                    backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
+                    icon.color: index === parent.activeIndex ? Dark64.colorControlLighter : Dark64.colorControlBase
 
                     onClicked: {
-                        menuBar64.activeItem.active = false;
-                        active = true;
-                        menuBar64.activeItem = this;
-                        stack.currentIndex = 0;
+                        parent.activeIndex = index;
+                        root.namePage = "главная";
+                    }
+
+                    Tooltip64 {
+                        parent: parent
+                        visible: parent.hovered
+                        text: qsTr("Главная страница")
+                        delay: 500
                     }
                 }
 
                 Button64 {
-                    text: "Шаблоны"
-                    spacing: 25
-                    icon.width: 30
-                    icon.height: 30
-                    leftPadding: 25
-                    rightPadding: 25
+                    readonly property int index: 1
+
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: width
+                    icon.source: "qrc:/icons/icon/gallery.svg"
+                    padding: 1
+                    backgroundRadius: 4
+                    backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
+                    icon.color: index === parent.activeIndex ? Dark64.colorControlLighter : Dark64.colorControlBase
+
+                    onClicked: {
+                        parent.activeIndex = index;
+                        root.namePage = "галерея";
+                    }
+
+                    Tooltip64 {
+                        parent: parent
+                        visible: parent.hovered
+                        text: qsTr("Галерея генерации")
+                        delay: 500
+                    }
+                }
+
+                Button64 {
+                    readonly property int index: 2
+
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: width
                     icon.source: "qrc:/icons/icon/template.svg"
-                    font.pointSize: 12
-                    padding: 9
+                    padding: 1
+                    backgroundRadius: 4
+                    backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
+                    icon.color: index === parent.activeIndex ? Dark64.colorControlLighter : Dark64.colorControlBase
 
                     onClicked: {
-                        menuBar64.activeItem.active = false;
-                        active = true;
-                        menuBar64.activeItem = this;
-                        stack.currentIndex = 1;
+                        parent.activeIndex = index;
+                        root.namePage = "шаблоны";
                     }
-                }
 
-                Button64 {
-                    text: "Excel генератор"
-                    spacing: 25
-                    icon.width: 30
-                    icon.height: 30
-                    leftPadding: 25
-                    rightPadding: 25
-                    icon.source: "qrc:/icons/icon/excel.svg"
-                    font.pointSize: 12
-                    padding: 9
-                    Layout.topMargin: 30
-
-                    onClicked: {
-                        menuBar64.activeItem.active = false;
-                        active = true;
-                        menuBar64.activeItem = this;
-                        stack.currentIndex = 2;
-                    }
-                }
-
-                Button64 {
-                    text: "SQL генератор"
-                    spacing: 25
-                    icon.width: 30
-                    icon.height: 30
-                    leftPadding: 25
-                    rightPadding: 25
-                    icon.source: "qrc:/icons/icon/database.svg"
-                    font.pointSize: 12
-                    padding: 9
-
-                    onClicked: {
-                        menuBar64.activeItem.active = false;
-                        active = true;
-                        menuBar64.activeItem = this;
-                        stack.currentIndex = 3;
+                    Tooltip64 {
+                        parent: parent
+                        visible: parent.hovered
+                        text: qsTr("Шаблоны генерации")
+                        delay: 500
                     }
                 }
 
@@ -172,141 +127,74 @@ Window {
                 }
 
                 Button64 {
-                    text: "Настройки"
-                    spacing: 25
-                    icon.width: 30
-                    icon.height: 30
-                    leftPadding: 25
-                    rightPadding: 25
+                    readonly property int index: 3
+
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: width
                     icon.source: "qrc:/icons/icon/settings.svg"
-                    font.pointSize: 12
-                    padding: 9
+                    padding: 1
+                    backgroundRadius: 4
+                    backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
+                    icon.color: index === parent.activeIndex ? Dark64.colorControlLighter : Dark64.colorControlBase
 
                     onClicked: {
-                        menuBar64.activeItem.active = false;
-                        active = true;
-                        menuBar64.activeItem = this;
-                        stack.currentIndex = 4;
+                        parent.activeIndex = index;
+                        root.namePage = "настройки";
+                    }
+
+                    Tooltip64 {
+                        parent: parent
+                        visible: parent.hovered
+                        text: qsTr("Настройки")
+                        delay: 500
                     }
                 }
 
                 Button64 {
-                    text: "Помощь"
-                    spacing: 25
-                    icon.width: 30
-                    icon.height: 30
-                    leftPadding: 25
-                    rightPadding: 25
+                    readonly property int index: 4
+
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: width
                     icon.source: "qrc:/icons/icon/help.svg"
-                    font.pointSize: 12
+                    padding: 1
+                    backgroundRadius: 4
+                    backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
+                    icon.color: index === parent.activeIndex ? Dark64.colorControlLighter : Dark64.colorControlBase
 
                     onClicked: {
-                        menuBar64.activeItem.active = false;
-                        active = true;
-                        menuBar64.activeItem = this;
-                        stack.currentIndex = 5;
+                        parent.activeIndex = index;
+                        root.namePage = "помощь";
+                    }
+
+                    Tooltip64 {
+                        parent: parent
+                        visible: parent.hovered
+                        text: qsTr("Помощь")
+                        delay: 500
                     }
                 }
             }
         }
 
         Rectangle {
+            id: sep1
+
             anchors {
                 top: parent.top
-                left: menuBar64.right
-                right: parent.right
                 bottom: parent.bottom
-            }
-            topLeftRadius: Dark64.sizeBorderRadius
-            bottomRightRadius: r.visibility === Window.Maximized ? 0 : 10
-            border.color: Dark64.colorBorder
-            border.width: Dark64.sizeBorder
-            color: Dark64.colorBackground
-
-            RectangularShadow {
-                anchors.fill: parent
-                antialiasing: true
-                z: -1
-                radius: Math.max(parent.topLeftRadius, parent.bottomRightRadius)
-                blur: Dark64.blurShadow
-                spread: 0
-                color: Dark64.colorShadow
-                cached: true
-                offset.x: -2
-                offset.y: -2
+                left: menuWrap.right
             }
 
-            StackLayout {
-                id: stack
+            width: Dark64.sizeBorder
+            color: Dark64.colorBorder
+        }
 
-                currentIndex: 0
-
-                anchors {
-                    top: parent.top
-                    right: parent.right
-                    left: parent.left
-                    bottom: parent.bottom
-                }
-
-                Home64 {
-                    opacity: stack.currentIndex === 0 ? 1 : 0
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: Dark64.baseAnimationMS
-                            easing.type: Easing.InOutCubic
-                        }
-                    }
-                }
-
-                Template64 {
-                    opacity: stack.currentIndex === 1 ? 1 : 0
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: Dark64.baseAnimationMS
-                            easing.type: Easing.InOutCubic
-                        }
-                    }
-                }
-
-                Excel64 {
-                    opacity: stack.currentIndex === 2 ? 1 : 0
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: Dark64.baseAnimationMS
-                            easing.type: Easing.InOutCubic
-                        }
-                    }
-                }
-
-                SQL64 {
-                    opacity: stack.currentIndex === 3 ? 1 : 0
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: Dark64.baseAnimationMS
-                            easing.type: Easing.InOutCubic
-                        }
-                    }
-                }
-
-                Settings64 {
-                    opacity: stack.currentIndex === 4 ? 1 : 0
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: Dark64.baseAnimationMS
-                            easing.type: Easing.InOutCubic
-                        }
-                    }
-                }
-
-                Help64 {
-                    opacity: stack.currentIndex === 5 ? 1 : 0
-                    Behavior on opacity {
-                        NumberAnimation {
-                            duration: Dark64.baseAnimationMS
-                            easing.type: Easing.InOutCubic
-                        }
-                    }
-                }
+        HomeMain {
+            anchors {
+                top: parent.top
+                right: parent.right
+                left: sep1.right
+                bottom: parent.bottom
             }
         }
     }

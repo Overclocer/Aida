@@ -1,6 +1,6 @@
 #include "storage.h"
 
-#include <QDebug>
+using namespace Aida;
 
 Storage* Storage::instance_ptr = nullptr;
 
@@ -23,7 +23,7 @@ void Storage::deleteInstance()
     instance_ptr = nullptr;
 }
 
-Aida::Reader::Excel::ExcelReader& Storage::getExcelReader()
+Generator& Storage::getGenerator()
 {
-    return _excelReader;
+    return _generator;
 }

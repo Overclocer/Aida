@@ -4,21 +4,21 @@ import QtQuick.Controls.Basic
 TextField {
     id: r
 
-    color: Dark64.colorPrimaryText
-    enabled: parent.enabled
+    hoverEnabled: enabled ? true : false
+    color: Dark64.colorControlLighter
     font.family: Dark64.fontMedium.name
-    font.pointSize: 11.5
+    font.pointSize: 10
     leftPadding: 15
-    placeholderTextColor: Dark64.colorSecondaryText
+    placeholderTextColor: Dark64.colorControlBase
     rightPadding: 15
     verticalAlignment: Text.AlignVCenter
 
     background: Rectangle {
         id: background
 
-        border.color: Dark64.colorBorder
+        border.color: r.activeFocus ? Dark64.colorHighlighted : Dark64.colorBorder
         border.width: Dark64.sizeBorder
-        color: Dark64.colorAccent
-        radius: 10
+        color: Dark64.colorBackgroundLighter
+        radius: 4
     }
 }

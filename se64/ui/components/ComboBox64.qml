@@ -5,31 +5,28 @@ import QtQuick.Controls.Basic
 
 ComboBox {
     id: r
+    property alias backgroundBorderColor: backgroundMain.border.color
+    property alias textColor: text.color
+
+    hoverEnabled: true
 
     background: Rectangle {
         id: backgroundMain
 
         anchors.fill: r
-        border.color: Dark64.colorBorder
+        border.color: r.activeFocus ? Dark64.colorHighlighted : Dark64.colorBorder
         border.width: Dark64.sizeBorder
-        color: Dark64.colorAccent
-        radius: 10
-
-        Behavior on border.color {
-            NumberAnimation {
-                duration: Dark64.baseAnimationMS
-                easing.type: Easing.InOutCubic
-            }
-        }
+        color: Dark64.colorBackgroundLighter
+        radius: 4
     }
 
     contentItem: Text {
         id: text
 
-        color: Dark64.colorPrimaryText
+        color: Dark64.colorControlLighter
         elide: Text.ElideRight
         font.family: Dark64.fontMedium.name
-        font.pointSize: 11.5
+        font.pointSize: 10
         leftPadding: 15
         rightPadding: r.indicator.width + r.spacing + 15
         text: r.displayText
@@ -45,16 +42,17 @@ ComboBox {
         leftPadding: 15
         rightPadding: 15
         width: r.width
+        height: 30
 
         background: Rectangle {
             color: "transparent"
         }
 
         contentItem: Text {
-            color: delegate.ListView.isCurrentItem ? Dark64.colorPrimaryText : Dark64.colorSecondaryText
+            color: delegate.ListView.isCurrentItem ? Dark64.colorHighlighted : Dark64.colorControlLighter
             elide: Text.ElideRight
             font.family: Dark64.fontMedium.name
-            font.pointSize: 11.5
+            font.pointSize: 10
             text: delegate.model[r.textRole]
             verticalAlignment: Text.AlignVCenter
         }
@@ -66,8 +64,8 @@ ComboBox {
         property bool opened: r.down
 
         contextType: "2d"
-        height: 8
-        width: 12
+        height: 6
+        width: 10
         x: r.width - width - r.rightPadding
         y: r.topPadding + (r.availableHeight - height) / 2
 
@@ -78,7 +76,7 @@ ComboBox {
             ctx.translate(width / 2, height / 2);
             if (opened) {
                 ctx.rotate(Math.PI);
-                ctx.fillStyle = Dark64.colorPrimaryText;
+                ctx.fillStyle = Dark64.colorHighlighted;
             } else {
                 ctx.fillStyle = Dark64.colorBorder;
             }
@@ -95,40 +93,13 @@ ComboBox {
         height: Math.min(listView.contentHeight, r.Window.height * 0.5)
         padding: 1
         width: r.width
-        y: r.height - Dark64.sizeBorder
-
-        /* Анимация появления */
-        Behavior on y {
-            NumberAnimation {
-                duration: Dark64.baseAnimationMS
-                easing.type: Easing.InOutCubic
-            }
-        }
-
-        Behavior on opacity {
-            NumberAnimation {
-                duration: Dark64.baseAnimationMS
-                easing.type: Easing.InOutCubic
-            }
-        }
-
-        onVisibleChanged: {
-            if (visible) {
-                y = r.height - Dark64.sizeBorder + 6;
-                opacity = 1;
-            } else {
-                y = r.height - Dark64.sizeBorder;
-                opacity = 0;
-            }
-        }
-
-        opacity: 0
+        y: r.height - Dark64.sizeBorder + 7
 
         background: Rectangle {
-            color: Dark64.colorAccent
+            color: Dark64.colorBackgroundLighter
             border.color: Dark64.colorBorder
             border.width: Dark64.sizeBorder
-            radius: 10
+            radius: 4
         }
 
         contentItem: ListView {

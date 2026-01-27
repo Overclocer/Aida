@@ -14,9 +14,10 @@ int main(int argc, char* argv[])
         &app,
         []() { QCoreApplication::exit(-1); },
         Qt::QueuedConnection);
-    engine.loadFromModule("se64", "Main");
 
-    Storage* storage = Storage::instance();
+    Aida::Storage* storage = Aida::Storage::instance();
+
+    engine.loadFromModule("se64", "Main");
 
     int result = app.exec();
 

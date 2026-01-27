@@ -1,21 +1,28 @@
 <RCC>
     <qresource prefix="/icons">
-        <file>icon/close.svg</file>
-        <file>icon/fullscreen.svg</file>
-        <file>icon/line.svg</file>
-        <file>icon/app.svg</file>
-        <file>icon/database.svg</file>
-        <file>icon/excel.svg</file>
+        <file>icon/gallery.svg</file>
         <file>icon/help.svg</file>
         <file>icon/home.svg</file>
         <file>icon/settings.svg</file>
         <file>icon/template.svg</file>
+        <file>icon/close.svg</file>
+        <file>icon/collapse.svg</file>
+        <file>icon/line.svg</file>
+        <file>icon/data_current.svg</file>
+        <file>icon/data_source.svg</file>
+        <file>icon/matching.svg</file>
+        <file>icon/save_format.svg</file>
+        <file>icon/auto_generate.svg</file>
+        <file>icon/left.svg</file>
+        <file>icon/regenerate.svg</file>
+        <file>icon/right.svg</file>
+        <file>icon/save.svg</file>
+        <file>icon/restart.svg</file>
+        <file>icon/drop_down.svg</file>
+        <file>icon/drop_up.svg</file>
         <file>icon/add.svg</file>
-        <file>icon/copy.svg</file>
         <file>icon/delete.svg</file>
-        <file>icon/delete_all.svg</file>
-        <file>icon/refresh.svg</file>
-        <file>icon/range.svg</file>
+        <file>icon/close_big.svg</file>
     </qresource>
     <qresource prefix="/fonts">
         <file>fonts/Inter_18pt-Black.ttf</file>

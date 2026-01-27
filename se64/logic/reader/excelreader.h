@@ -4,42 +4,46 @@
 #include "ireader.h"
 #include <OpenXLSX.hpp>
 
-namespace Aida::Reader::Excel
+namespace Aida
 {
-class ExcelReader : public Aida::Reader::IReader
+class ExcelReader : public IReader
 {
   public:
     ExcelReader();
     ~ExcelReader() override;
 
-    std::string getFileName();
-    void setFilePath(const std::string& fileName);
+    std::string getFileName() const override;
 
-    std::vector<std::string> getWorkSheetsNames() const;
-    bool setWorkSheetName(const std::string& wsName);
-
-    bool setHeadersRange(const std::string& range);
-
-    bool open() override;
-
-    bool isOpen() const override;
+    bool open(const std::string& filePath) override;
     void close() override;
 
-    std::vector<std::string> getHeaderNames() override;
-    std::map<std::string, std::string> getData() override;
+    bool isOpen() const override;
+
+    std::vector<std::string> getSources() const override;
+    bool setSource(const std::string& filePath) override;
+
+    std::string getCondition() const override;
+    bool setCondition(const std::string& condition) override;
+
+    std::vector<std::string> getColumnNames() override;
+    std::map<std::string, std::string> getColumnData() override;
 
     bool next() override;
     bool back() override;
 
   private:
-    std::string _filePath;
+    std::string _fileName;
     std::string _wsName;
+    std::string _range;
     OpenXLSX::XLDocument _doc;
 
     uint32_t _headerRow;
     uint32_t _headerFirstCol;
     uint32_t _headerLastCol;
+    uint32_t _currentRow;
+
+    std::vector<std::string> _columnsNames;
 };
-} // namespace Aida::Reader::Excel
+} // namespace Aida
 
 #endif // EXCELREADER_H

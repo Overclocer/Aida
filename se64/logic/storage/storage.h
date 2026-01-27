@@ -1,22 +1,25 @@
 #ifndef STORAGE_H
 #define STORAGE_H
 
-#include "excelreader.h"
+#include "generator.h"
 
+namespace Aida
+{
 class Storage
 {
   public:
     static Storage* instance();
     static void deleteInstance();
 
-    Aida::Reader::Excel::ExcelReader& getExcelReader();
+    Generator& getGenerator();
 
   private:
     explicit Storage();
 
     static Storage* instance_ptr;
 
-    Aida::Reader::Excel::ExcelReader _excelReader;
+    Generator _generator;
 };
+} // namespace Figma
 
 #endif // STORAGE_H

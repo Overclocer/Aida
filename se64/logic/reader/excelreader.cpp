@@ -1,9 +1,8 @@
 #include "excelreader.h"
 
 #include <QDebug>
-#include <filesystem>
 
-using namespace Aida::Reader::Excel;
+using namespace Aida;
 
 ExcelReader::ExcelReader() : IReader()
 {
@@ -17,121 +16,263 @@ ExcelReader::~ExcelReader()
     };
 }
 
-std::vector<std::string> ExcelReader::getWorkSheetsNames() const
+std::string ExcelReader::getFileName() const
 {
-    std::vector<std::string> result = {};
-
-    if (_doc.isOpen())
-    {
-        result = std::move(_doc.workbook().worksheetNames());
-    }
-    return result;
+    return _fileName;
 }
 
-std::string ExcelReader::getFileName()
-{
-    std::string filename = std::filesystem::path(_filePath).filename().string();
-    return filename;
-}
-
-void ExcelReader::setFilePath(const std::string& filepath)
-{
-    _filePath = filepath;
-}
-
-bool ExcelReader::setWorkSheetName(const std::string& wsName)
+bool ExcelReader::open(const std::string& filePath)
 {
     if (_doc.isOpen())
     {
-        if (_doc.workbook().sheetExists(wsName))
-        {
-            _wsName = wsName;
-            return true;
-        }
+        close();
     }
-    return false;
-}
 
-bool ExcelReader::setHeadersRange(const std::string& range)
-{
-    if (_doc.isOpen())
-    {
-        if (_doc.workbook().sheetExists(_wsName))
-        {
-            auto ws = _doc.workbook().worksheet(_wsName);
-            const OpenXLSX::XLCellRange headerRange = ws.range(range);
-
-            _headerRow = headerRange.topLeft().row();
-            _headerFirstCol = headerRange.topLeft().column();
-            _headerLastCol = headerRange.bottomRight().column();
-        }
-    }
-    return false;
-}
-
-bool ExcelReader::open()
-{
     try
     {
-        _doc.open(_filePath);
+        _doc.open(filePath);
+    }
+    catch (const std::exception& e)
+    {
+        qDebug() << "open failed:" << e.what();
     }
     catch (...)
     {
-        return false;
+        qDebug() << "open failed: unknown exception";
     }
-    return _doc.isOpen();
-}
 
-bool ExcelReader::isOpen() const
-{
-    if (_doc.isOpen())
-    {
-        return true;
-    }
-    else
-    {
-        return false;
-    }
+    _fileName = _doc.name();
+    return _doc.isOpen();
 }
 
 void ExcelReader::close()
 {
+    _fileName = "";
+    _wsName = "";
+    _columnsNames.clear();
+    _currentRow = -1;
+
     _doc.close();
-    _filePath = "";
 }
 
-std::vector<std::string> ExcelReader::getHeaderNames()
+bool ExcelReader::isOpen() const
 {
-    std::vector<std::string> result = {};
+    return _doc.isOpen();
+}
 
-    if (_doc.isOpen())
+std::vector<std::string> ExcelReader::getSources() const
+{
+    const std::vector<std::string> result = {};
+
+    try
     {
+        if (!_doc.isOpen())
+        {
+            return {};
+        }
+
+        return _doc.workbook().worksheetNames();
+    }
+    catch (const std::exception& e)
+    {
+        qDebug() << "getSources failed:" << e.what();
+    }
+    catch (...)
+    {
+        qDebug() << "getSources failed: unknown exception";
+    }
+
+    return {};
+}
+
+bool ExcelReader::setSource(const std::string& source)
+{
+    try
+    {
+        if (!_doc.isOpen())
+        {
+            return {};
+        }
+
+        if (_doc.workbook().sheetExists(source))
+        {
+            _wsName = source;
+            return true;
+        }
+    }
+    catch (const std::exception& e)
+    {
+        qDebug() << "setSource failed:" << e.what();
+    }
+    catch (...)
+    {
+        qDebug() << "setSource failed: unknown exception";
+    }
+
+    return false;
+}
+
+std::string ExcelReader::getCondition() const
+{
+    return _range;
+};
+
+bool ExcelReader::setCondition(const std::string& range)
+{
+    try
+    {
+        if (!_doc.isOpen())
+        {
+            return false;
+        }
+
         if (_doc.workbook().sheetExists(_wsName))
         {
             auto ws = _doc.workbook().worksheet(_wsName);
+            const OpenXLSX::XLCellRange headerRange = ws.range(range);
+            _range = range;
 
-            for (uint32_t c = _headerFirstCol; c <= _headerLastCol; ++c)
-            {
-                auto cell = ws.cell(_headerRow, c);
-                result.push_back(cell.value());
-            }
+            _headerRow = headerRange.topLeft().row();
+            _headerFirstCol = headerRange.topLeft().column();
+            _headerLastCol = headerRange.bottomRight().column();
+
+            _currentRow = _headerRow;
+            return true;
         }
     }
+    catch (const std::exception& e)
+    {
+        qDebug() << "setCondition failed:" << e.what();
+    }
+    catch (...)
+    {
+        qDebug() << "setCondition failed: unknown exception";
+    }
+    _range = "";
+    return false;
+}
+
+std::vector<std::string> ExcelReader::getColumnNames()
+{
+    std::vector<std::string> result = {};
+
+    try
+    {
+        if (!_doc.isOpen())
+        {
+            return {};
+        }
+
+        auto ws = _doc.workbook().worksheet(_wsName);
+        for (uint32_t c = _headerFirstCol; c <= _headerLastCol; ++c)
+        {
+            OpenXLSX::XLCellValue cell = ws.cell(_headerRow, c).value();
+            auto valueType = cell.type();
+
+            switch (valueType)
+            {
+            case OpenXLSX::XLValueType::String:
+                result.push_back(cell.get<std::string>());
+                break;
+            case OpenXLSX::XLValueType::Empty:
+                result.push_back("");
+                break;
+            case OpenXLSX::XLValueType::Boolean:
+                result.push_back(cell.get<bool>() ? "true" : "false");
+                break;
+            case OpenXLSX::XLValueType::Integer:
+                result.push_back(std::to_string(cell.get<int64_t>()));
+                break;
+            case OpenXLSX::XLValueType::Float:
+                result.push_back(std::to_string(cell.get<double>()));
+                break;
+            case OpenXLSX::XLValueType::Error:
+                break;
+            }
+        }
+        _columnsNames = result;
+        return result;
+    }
+    catch (const std::exception& e)
+    {
+        qDebug() << "setCondition failed:" << e.what();
+    }
+    catch (...)
+    {
+        qDebug() << "setCondition failed: unknown exception";
+    }
+
     return result;
 }
 
-std::map<std::string, std::string> ExcelReader::getData()
+std::map<std::string, std::string> ExcelReader::getColumnData()
 {
-    static std::map<std::string, std::string> data;
-    return data;
+    std::map<std::string, std::string> result = {};
+
+    try
+    {
+        if (!_doc.isOpen())
+        {
+            return {};
+        }
+
+        auto ws = _doc.workbook().worksheet(_wsName);
+        for (uint32_t c = _headerFirstCol; c <= _headerLastCol; ++c)
+        {
+            OpenXLSX::XLCellValue cell = ws.cell(_currentRow, c).value();
+            auto valueType = cell.type();
+
+            switch (valueType)
+            {
+            case OpenXLSX::XLValueType::String:
+                result[_columnsNames[c - _headerFirstCol]] = cell.get<std::string>();
+                // result.push_back(cell.get<std::string>());
+                break;
+            case OpenXLSX::XLValueType::Empty:
+                result[_columnsNames[c - _headerFirstCol]] = "";
+                // result.push_back("");
+                break;
+            case OpenXLSX::XLValueType::Boolean:
+                result[_columnsNames[c - _headerFirstCol]] = cell.get<bool>() ? "true" : "false";
+                // result.push_back(cell.get<bool>() ? "true" : "false");
+                break;
+            case OpenXLSX::XLValueType::Integer:
+                result[_columnsNames[c - _headerFirstCol]] = std::to_string(cell.get<int64_t>());
+                // result.push_back(std::to_string(cell.get<int64_t>()));
+                break;
+            case OpenXLSX::XLValueType::Float:
+                result[_columnsNames[c - _headerFirstCol]] = std::to_string(cell.get<double>());
+                // result.push_back(std::to_string(cell.get<double>()));
+                break;
+            case OpenXLSX::XLValueType::Error:
+                break;
+            }
+        }
+    }
+    catch (const std::exception& e)
+    {
+        qDebug() << "getColumnData failed:" << e.what();
+    }
+    catch (...)
+    {
+        qDebug() << "getColumnData failed: unknown exception";
+    }
+
+    return result;
 }
 
 bool ExcelReader::next()
 {
-    return false;
+    _currentRow++;
+    return true;
 }
 
 bool ExcelReader::back()
 {
-    return false;
+    if (_currentRow - 1 == _headerRow)
+    {
+        return false;
+    }
+    _currentRow--;
+    return true;
 }

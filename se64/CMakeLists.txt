@@ -12,6 +12,17 @@ set(CMAKE_LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/build)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/build)
 
 find_package(Qt6 REQUIRED COMPONENTS Quick)
+find_package(Qt6 REQUIRED COMPONENTS Core)
+find_package(Qt6 REQUIRED COMPONENTS WebSockets)
+find_package(Qt6 REQUIRED COMPONENTS Core)
+find_package(Qt6 REQUIRED COMPONENTS Core)
+find_package(Qt6 REQUIRED COMPONENTS Core)
+find_package(Qt6 REQUIRED COMPONENTS Core)
+find_package(Qt6 REQUIRED COMPONENTS Core)
+find_package(Qt6 REQUIRED COMPONENTS Core)
+find_package(Qt6 REQUIRED COMPONENTS Core)
+find_package(Qt6 REQUIRED COMPONENTS Core)
+find_package(Qt6 REQUIRED COMPONENTS Core)
 
 qt_standard_project_setup(REQUIRES 6.8)
 
@@ -30,34 +41,35 @@ qt_add_qml_module(appse64
         ui/style/Dark64.qml
     RESOURCES
         RESOURCES res/res.qrc
-        QML_FILES
         QML_FILES ui/components/AppFrame64.qml
-        QML_FILES
-        QML_FILES
-        QML_FILES ui/pages/Home64.qml
-        QML_FILES ui/pages/Template64.qml
-        QML_FILES ui/pages/Excel64.qml
-        QML_FILES ui/pages/SQL64.qml
-        QML_FILES ui/pages/Settings64.qml
-        QML_FILES ui/pages/Help64.qml
-        QML_FILES
-        QML_FILES
-        QML_FILES
-        QML_FILES ui/pages/components/excel/ExcelMatching64.qml
-        QML_FILES
         QML_FILES ui/components/Button64.qml
-        SOURCES logic/generator/igenerator.h
-        SOURCES logic/reader/ireader.h
-        SOURCES logic/reader/excelreader.h logic/reader/excelreader.cpp
         SOURCES logic/storage/storage.h logic/storage/storage.cpp
-        SOURCES logic/presenter/factorypresenter.h logic/presenter/factorypresenter.cpp
-        SOURCES logic/presenter/excel/pexcel.h logic/presenter/excel/pexcel.cpp
-        SOURCES logic/presenter/excel/matching/pexcelmathcing.h logic/presenter/excel/matching/pexcelmathcing.cpp
-        QML_FILES ui/pages/components/excel/ExcelRangeColumn64.qml
         QML_FILES ui/components/ComboBox64.qml
         QML_FILES ui/components/TextField64.qml
-        QML_FILES ui/pages/components/excel/ExcelAddMatching64.qml
+        QML_FILES ui/components/MenuItem64.qml
+        QML_FILES ui/components/InputBlock64.qml
+        QML_FILES ui/components/Tooltip64.qml
+        QML_FILES ui/components/Popup64.qml
+        QML_FILES ui/pages/home/HomeMain.qml
+        SOURCES logic/ws/wsserver.h logic/ws/wsserver.cpp
+        SOURCES logic/generator/generator.h logic/generator/generator.cpp
+        SOURCES ui/presenters/factorypresenter.h ui/presenters/factorypresenter.cpp
+        SOURCES ui/presenters/home/homemainpresenter.h ui/presenters/home/homemainpresenter.cpp
+        QML_FILES ui/pages/home/SourceDataMain.qml
+        QML_FILES ui/pages/home/MatchingMain.qml
+        QML_FILES ui/pages/home/SaveFormatMain.qml
+        QML_FILES ui/pages/home/CurrentDataMain.qml
+        SOURCES
+        SOURCES ui/presenters/home/sourcedatamainpresenter.h ui/presenters/home/sourcedatamainpresenter.cpp
+        SOURCES logic/reader/ireader.h logic/reader/ireader.cpp
+        SOURCES logic/reader/excelreader.h logic/reader/excelreader.cpp
+        QML_FILES ui/components/TextFrame64.qml
+        SOURCES ui/presenters/home/matchingmainpresenter.h ui/presenters/home/matchingmainpresenter.cpp
+        SOURCES ui/listmodels/matchinglistmodel.h ui/listmodels/matchinglistmodel.cpp
+        SOURCES logic/generator/matching.h
 )
+
+set(QT_ENABLE_QMLCACHEGEN $<NOT:$<CONFIG:Debug>>)
 
 # Qt for iOS sets MACOSX_BUNDLE_GUI_IDENTIFIER automatically since Qt 6.1.
 # If you are developing for iOS or macOS you should consider setting an
@@ -75,15 +87,26 @@ add_subdirectory(${CMAKE_SOURCE_DIR}/libs/OpenXLSX)
 target_link_libraries(appse64
     PRIVATE Qt6::Quick OpenXLSX::OpenXLSX
 )
+target_link_libraries(appse64 PRIVATE Qt6::Core Qt6::WebSockets)
+target_link_libraries(appse64 PRIVATE Qt6::Core)
+target_link_libraries(appse64 PRIVATE Qt6::Core)
+target_link_libraries(appse64 PRIVATE Qt6::Core)
+target_link_libraries(appse64 PRIVATE Qt6::Core)
+target_link_libraries(appse64 PRIVATE Qt6::Core)
+target_link_libraries(appse64 PRIVATE Qt6::Core)
+target_link_libraries(appse64 PRIVATE Qt6::Core)
+target_link_libraries(appse64 PRIVATE Qt6::Core)
+target_link_libraries(appse64 PRIVATE Qt6::Core)
 
 target_include_directories(appse64 PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/logic"
+    "${CMAKE_CURRENT_SOURCE_DIR}/logic/ws"
     "${CMAKE_CURRENT_SOURCE_DIR}/logic/generator"
-    "${CMAKE_CURRENT_SOURCE_DIR}/logic/reader"
     "${CMAKE_CURRENT_SOURCE_DIR}/logic/storage"
-    "${CMAKE_CURRENT_SOURCE_DIR}/logic/presenter"
-    "${CMAKE_CURRENT_SOURCE_DIR}/logic/presenter/excel"
-    "${CMAKE_CURRENT_SOURCE_DIR}/logic/presenter/excel/matching"
+    "${CMAKE_CURRENT_SOURCE_DIR}/logic/reader"
+    "${CMAKE_CURRENT_SOURCE_DIR}/ui/presenters"
+    "${CMAKE_CURRENT_SOURCE_DIR}/ui/presenters/home"
+    "${CMAKE_CURRENT_SOURCE_DIR}/ui/listmodels"
 )
 
 include(GNUInstallDirs)

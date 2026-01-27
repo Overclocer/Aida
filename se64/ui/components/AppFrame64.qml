@@ -5,9 +5,10 @@ import QtQuick
     @note Включает в себя границы, управление окном и само окно.
     @warning AppFrame64 должен быть первым и прямым потомком Window.
 */
-
 Rectangle {
     id: root
+
+    property string namePage
 
     required property Window window
     default property alias contentData: content.data
@@ -16,10 +17,10 @@ Rectangle {
 
     anchors.fill: parent
 
-    color: Dark64.colorBackground
+    color: Dark64.colorBackgroundLighter
     border.width: window.visibility === Window.Maximized ? 0 : Dark64.sizeBorder
-    border.color: Dark64.colorBorder
-    radius: window.visibility === Window.Maximized ? 0 : 10
+    border.color: window.active ? Dark64.colorHighlighted : Dark64.colorBorder
+    radius: window.visibility === Window.Maximized ? 0 : Dark64.sizeBorderRadius
 
     MouseArea {
         anchors {
@@ -129,11 +130,11 @@ Rectangle {
         }
     }
 
-    Item {
+    Rectangle {
         id: frameBar
-        property int iconPadding: 6
+        property int iconPadding: 0
         property int iconWidth: 40
-        property int iconHeight: 30
+        property int iconHeight: 28
 
         anchors {
             top: root.top
@@ -141,7 +142,10 @@ Rectangle {
             right: root.right
             margins: Dark64.sizeBorder
         }
-        height: 30
+        color: Dark64.colorBackgroundBase
+        topRightRadius: root.window.visibility === Window.Maximized ? 0 : Dark64.sizeBorderRadius
+        topLeftRadius: root.window.visibility === Window.Maximized ? 0 : Dark64.sizeBorderRadius
+        height: 28
 
         MouseArea {
             anchors.fill: parent
@@ -154,14 +158,36 @@ Rectangle {
             }
         }
 
+        Text {
+            text: "aida - " + root.namePage
+            anchors.horizontalCenter: parent.horizontalCenter
+            anchors.verticalCenter: parent.verticalCenter
+            font.family: Dark64.fontSemiBold.name
+            font.pointSize: 10.5
+            font.weight: 600
+            color: Dark64.colorControlBase
+        }
+
         Button64 {
             id: windowClose
             anchors.right: parent.right
             width: parent.iconWidth
             height: parent.iconHeight
             icon.source: "qrc:/icons/icon/close.svg"
-            padding: 5
+            padding: parent.iconPadding
+            backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
+            backgroundRadius: 0
+            backgroundTopRightRadius: Dark64.sizeBorderRadius
+            icon.color: hovered ? Dark64.colorControlLighter : Dark64.colorControlBase
+
             onClicked: root.window.close()
+
+            Tooltip64 {
+                parent: parent
+                visible: parent.hovered
+                text: qsTr("Закрыть")
+                delay: 500
+            }
         }
 
         Button64 {
@@ -169,13 +195,24 @@ Rectangle {
             anchors.right: windowClose.left
             width: parent.iconWidth
             height: parent.iconHeight
-            padding: 5
-            icon.source: "qrc:/icons/icon/fullscreen.svg"
+            padding: parent.iconPadding
+            backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
+            backgroundRadius: 0
+            icon.color: hovered ? Dark64.colorControlLighter : Dark64.colorControlBase
+            icon.source: "qrc:/icons/icon/collapse.svg"
+
             onClicked: {
                 if (root.window.visibility === Window.Maximized)
                     root.window.showNormal();
                 else
                     root.window.showMaximized();
+            }
+
+            Tooltip64 {
+                parent: parent
+                visible: parent.hovered
+                text: root.window.visibility === Window.Maximized ? qsTr("Восстановить") : qsTr("Развернуть")
+                delay: 500
             }
         }
 
@@ -185,19 +222,46 @@ Rectangle {
             width: parent.iconWidth
             height: parent.iconHeight
             icon.source: "qrc:/icons/icon/line.svg"
-            padding: 5
+            padding: parent.iconPadding
+            backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
+            backgroundRadius: 0
+            icon.color: hovered ? Dark64.colorControlLighter : Dark64.colorControlBase
 
             onClicked: root.window.showMinimized()
+
+            Tooltip64 {
+                parent: parent
+                visible: parent.hovered
+                text: qsTr("Свернуть")
+                delay: 500
+            }
         }
+    }
+
+    Rectangle {
+        id: sep
+
+        anchors {
+            top: frameBar.bottom
+            right: parent.right
+            left: parent.left
+        }
+
+        color: Dark64.colorBorder
+        height: Dark64.sizeBorder
     }
 
     Item {
         id: content
         anchors {
-            top: frameBar.bottom
+            top: sep.bottom
             right: parent.right
             left: parent.left
             bottom: parent.bottom
+
+            leftMargin: Dark64.sizeBorder
+            rightMargin: Dark64.sizeBorder
+            bottomMargin: Dark64.sizeBorder
         }
     }
 }

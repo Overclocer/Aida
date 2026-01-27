@@ -1,0 +1,81 @@
+#ifndef GENERATOR_H
+#define GENERATOR_H
+
+#include <QObject>
+
+#include "ireader.h"
+#include "matching.h"
+#include "wsserver.h"
+
+namespace Aida
+{
+/*!
+ * @brief Точка входа в генерацию.
+ */
+class Generator : public QObject
+{
+    Q_OBJECT
+  public:  
+    explicit Generator(QObject* parent = nullptr);
+    /// _________________Common_________________ ///
+    /*!
+     * @brief Добавить сообщение в журнал событий.
+     */
+    void addMessage(const QString& msg);
+    /*!
+     * @brief Получить последнее сообщение из журнала событий
+     */
+    QString getLastMessage() const;
+    /// _________________Server_________________ ///
+    /*!
+     * @brief Перезапустить сервер
+     */
+    void restartServer();
+    /// _________________Reader_________________ ///
+    /*!
+     * @brief Открыть исходный файл.
+     */
+    void openFile(const QString& file);
+    /*!
+     * @brief Имя исходного файла
+     */
+    QString getFileName() const;
+    /*!
+     * @brief Источник исходного файла
+     * Таблица - для БД, Лист - Excel
+     */
+    QStringList getSources() const;
+    /*!
+     * @brief Установить источник
+     */
+    void setSource(const QString& source);
+    /*!
+     * @brief Получить условие получения данных
+     */
+    QString getCondition() const;
+    /*!
+     * @brief Установить условие получения данных.
+     */
+    void setCondition(const QString& condition);
+    /*!
+     * @brief Получить колонки данных.
+     */
+    QStringList getColumns();
+    /// _________________Matching_________________ ///
+    QVector<Matching>& getMatchingRef();
+
+  private:
+    WSServer _server;
+    QString _lastMessage;
+    std::unique_ptr<IReader> _reader;
+    QVector<Matching> _matching;
+
+  signals:
+    void lastMessageChanged();
+    void fileChanged();
+    void conditionChanged();
+    void sourceChanged();
+    void columnsChanged();
+};
+} // namespace Aida
+#endif // GENERATOR_H
