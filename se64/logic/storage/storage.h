@@ -2,6 +2,7 @@
 #define STORAGE_H
 
 #include "generator.h"
+#include "imageprovider.h"
 
 namespace Aida
 {
@@ -12,6 +13,7 @@ class Storage
     static void deleteInstance();
 
     Generator& getGenerator();
+    ImageProvider* getImageProvider();
 
   private:
     explicit Storage();
@@ -19,6 +21,7 @@ class Storage
     static Storage* instance_ptr;
 
     Generator _generator;
+    ImageProvider* _imageProvider;
 };
 } // namespace Figma
 

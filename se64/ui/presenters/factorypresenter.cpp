@@ -9,7 +9,7 @@ FactoryPresenter::FactoryPresenter(QObject* parent) : QObject{parent}
 
 const HomeMainPresenter* FactoryPresenter::createHomeMainPresenter(QObject* qmlParent)
 {
-    return new HomeMainPresenter(Storage::instance()->getGenerator(), qmlParent);
+    return new HomeMainPresenter(Storage::instance()->getGenerator(), Storage::instance()->getImageProvider(), qmlParent);
 }
 
 const SourceDataMainPresenter* FactoryPresenter::createSourceDataMainPresenter(QObject* qmlParent)

@@ -4,6 +4,8 @@ using namespace Aida;
 
 WSServer::WSServer(QObject* parent) : QObject{parent}, _server(new QWebSocketServer(QStringLiteral("Aida WSServer"), QWebSocketServer::NonSecureMode, this))
 {
+    connect(&_timer, &QTimer::timeout, this, &WSServer::onTimeout);
+    _timer.setSingleShot(true);
 }
 
 WSServer::~WSServer()
@@ -69,6 +71,36 @@ bool WSServer::isConnected() const
     return _client != nullptr;
 }
 
+bool WSServer::addTask(WSServer::TaskMessage task)
+{
+    _tasks.enqueue(std::move(task));
+    return true;
+}
+
+bool WSServer::execTasks()
+{
+    if (_tasks.empty() || !_client)
+    {
+        _lastTask = {};
+        _tasks.clear();
+        return false;
+    }
+
+    _lastTask = _tasks.dequeue();
+
+    QByteArray msg;
+    msg.append(static_cast<char>(_lastTask._type));
+    msg.append(std::move(_lastTask._data));
+
+    emit taskStarted(_lastTask);
+
+    _client->sendBinaryMessage(msg);
+
+    _timer.start(_lastTask._timeTimeoutMs);
+
+    return true;
+}
+
 void WSServer::onNewConnection()
 {
     QWebSocket* socket = _server->nextPendingConnection();
@@ -105,7 +137,27 @@ void WSServer::onTextMessageReceived(const QString& message)
 
 void WSServer::onBinaryMessageReceived(const QByteArray& message)
 {
+    _timer.stop();
+
     QWebSocket* client = qobject_cast<QWebSocket*>(sender());
+    // qDebug() << "Binary Message received:" << message;
+
+    if (_lastTask._type == TypeMessage::Empty)
+    {
+        return;
+    }
+
+    TaskMessageResponse response;
+    response._type = _lastTask._type;
+    response._status = WSServer::TaskMessageResponseStatus::Ok;
+    response._data = message;
+
+    emit taskFinished(response);
+
+    if (!execTasks())
+    {
+        emit tasksEnd();
+    }
 }
 
 void WSServer::onSocketDisconnected()
@@ -123,5 +175,19 @@ void WSServer::onSocketDisconnected()
         client->deleteLater();
 
         emit clientDisconnected();
+    }
+}
+
+void WSServer::onTimeout()
+{
+    TaskMessageResponse response;
+    response._type = _lastTask._type;
+    response._status = WSServer::TaskMessageResponseStatus::Timeout;
+
+    emit taskFinished(response);
+
+    if (!execTasks())
+    {
+        emit tasksEnd();
     }
 }

@@ -11,6 +11,45 @@ Item {
     id: r
     property HomeMainPresenter presenter: FactoryPresenter.createHomeMainPresenter(this)
 
+    property int count: 0
+
+    Connections {
+        function onPageChanged() {
+            img.source = "";
+            img.source = "image://aida/" + r.count + "image.png";
+            r.count = r.count + 1;
+        }
+
+        target: r.presenter
+    }
+
+    Rectangle {
+        anchors {
+            right: r.right
+            left: r.left
+            top: r.top
+            bottom: sep1.top
+        }
+
+        z: 2
+        visible: r.presenter.lock
+        color: Dark64.colorBackgroundLighter
+
+        BusyIndicator {
+            anchors.centerIn: parent
+            palette.dark: Dark64.colorHighlighted
+            width: 56
+            height: 56
+            running: r.presenter.lock
+        }
+    }
+
+    Image {
+        id: img
+        width: 400
+        height: 400
+    }
+
     Item {
         id: rightMenuWrap
 

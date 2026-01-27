@@ -26,11 +26,33 @@ class Generator : public QObject
      * @brief Получить последнее сообщение из журнала событий
      */
     QString getLastMessage() const;
+    /*!
+     * @brief Получить статус блокировки UI
+     */
+    bool getLock() const;
+    /*!
+     * @brief Установить блокировку UI
+     */
+    void setLock(const bool lock, const int prior);
     /// _________________Server_________________ ///
     /*!
      * @brief Перезапустить сервер
      */
     void restartServer();
+    /*!
+     * @brief Плагин подключен
+     */
+    void clientConnected();
+    /*!
+     * @brief Плагин отключен
+     */
+    void clientDisconnected();
+
+    void taskStarted(const WSServer::TaskMessage& task);
+    void taskFinished(const WSServer::TaskMessageResponse& response);
+    void tasksEnd();
+
+    void handlerRequestPage(const QByteArray& page);
     /// _________________Reader_________________ ///
     /*!
      * @brief Открыть исходный файл.
@@ -62,20 +84,30 @@ class Generator : public QObject
      */
     QStringList getColumns();
     /// _________________Matching_________________ ///
+    /*!
+     * @brief Получить ссылку на соотнесения
+     */
     QVector<Matching>& getMatchingRef();
 
   private:
+    enum class TypeOperation
+    {
+    };
+
     WSServer _server;
     QString _lastMessage;
     std::unique_ptr<IReader> _reader;
     QVector<Matching> _matching;
-
+    bool _lock = false;
+    int _lockPrior = 0;
   signals:
     void lastMessageChanged();
     void fileChanged();
     void conditionChanged();
     void sourceChanged();
     void columnsChanged();
+    void lockChanged();
+    void pageReceived(const QImage& page);
 };
 } // namespace Aida
 #endif // GENERATOR_H

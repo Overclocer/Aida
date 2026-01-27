@@ -16,6 +16,7 @@ int main(int argc, char* argv[])
         Qt::QueuedConnection);
 
     Aida::Storage* storage = Aida::Storage::instance();
+    engine.addImageProvider(QLatin1String("aida"), storage->getImageProvider());
 
     engine.loadFromModule("se64", "Main");
 

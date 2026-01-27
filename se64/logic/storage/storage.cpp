@@ -15,6 +15,7 @@ Storage* Storage::instance()
 
 Storage::Storage()
 {
+    _imageProvider = new ImageProvider();
 }
 
 void Storage::deleteInstance()
@@ -26,4 +27,9 @@ void Storage::deleteInstance()
 Generator& Storage::getGenerator()
 {
     return _generator;
+}
+
+ImageProvider* Storage::getImageProvider()
+{
+    return _imageProvider;
 }

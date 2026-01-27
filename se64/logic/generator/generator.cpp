@@ -2,11 +2,19 @@
 
 #include "excelreader.h"
 #include <QDir>
+#include <QImage>
+#include <QtConcurrent/QtConcurrent>
 
 using namespace Aida;
 
 Generator::Generator(QObject* parent) : QObject{parent}
 {
+    connect(&_server, &WSServer::clientConnected, this, &Generator::clientConnected);
+    connect(&_server, &WSServer::clientDisconnected, this, &Generator::clientDisconnected);
+    connect(&_server, &WSServer::taskStarted, this, &Generator::taskStarted);
+    connect(&_server, &WSServer::taskFinished, this, &Generator::taskFinished);
+    connect(&_server, &WSServer::tasksEnd, this, &Generator::tasksEnd);
+
     restartServer();
     _matching.append(Matching());
 }
@@ -22,6 +30,27 @@ QString Generator::getLastMessage() const
     return _lastMessage;
 }
 
+bool Generator::getLock() const
+{
+    return _lock;
+}
+
+void Generator::setLock(const bool lock, const int prior)
+{
+    if (_lock != lock)
+    {
+        if (prior >= _lockPrior)
+        {
+            _lock = lock;
+            emit lockChanged();
+        }
+    }
+    else
+    {
+        _lockPrior = prior;
+    }
+}
+
 void Generator::restartServer()
 {
     _server.close();
@@ -34,6 +63,90 @@ void Generator::restartServer()
     {
         addMessage("Сервер WS запущен");
     }
+}
+
+void Generator::clientConnected()
+{
+    addMessage("Плагин подключен");
+
+    setLock(true, 10);
+    _server.addTask({._type = WSServer::TypeMessage::RequestPage, ._timeTimeoutMs = 3000});
+    _server.execTasks();
+}
+
+void Generator::clientDisconnected()
+{
+    addMessage("Плагин отключен");
+}
+
+void Generator::taskStarted(const WSServer::TaskMessage& task)
+{
+    qDebug() << "task started";
+
+    switch (task._type)
+    {
+    case WSServer::TypeMessage::RequestPage:
+        addMessage("Запрос текущей страницы с плагина...");
+        break;
+    default:
+        break;
+    }
+}
+
+void Generator::taskFinished(const WSServer::TaskMessageResponse& response)
+{
+    qDebug() << "task finished";
+
+    if (response._status == WSServer::TaskMessageResponseStatus::Timeout)
+    {
+        addMessage("Задача отменена - таймаут");
+        return;
+    }
+
+    switch (response._type)
+    {
+    case WSServer::TypeMessage::RequestPage:
+        addMessage("Страница получена, обработка...");
+        handlerRequestPage(response._data);
+        break;
+    default:
+        break;
+    }
+}
+
+void Generator::tasksEnd()
+{
+    setLock(false, 10);
+    qDebug() << "tasks end";
+}
+
+void Generator::handlerRequestPage(const QByteArray& page)
+{
+    setLock(true, 11);
+
+    QPointer<Generator> self = this;
+
+    QtConcurrent::run([page, self]() {
+        if (!self)
+        {
+            return;
+        }
+
+        QImage img;
+        if (!img.loadFromData(page, "PNG"))
+        {
+            qWarning("Failed to decode PNG");
+            return;
+        }
+
+        QMetaObject::invokeMethod(
+            self,
+            [self, img]() {
+                self->pageReceived(img);
+                self->setLock(false, 11);
+            },
+            Qt::QueuedConnection);
+    });
 }
 
 void Generator::openFile(const QString& file)

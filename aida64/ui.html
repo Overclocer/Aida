@@ -1,4 +1,36 @@
 <script>
+    let ws;
+    // Функция для подключения к WebSocket серверу
+    function connectWebSocket() {
+        ws = new WebSocket("ws://127.0.0.1:6876");
+        ws.binaryType = "arraybuffer";
+        // Обработчик открытие соединения
+        ws.onopen = () => {
+        };
+        // Обработчик получения сообщений
+        ws.onmessage = (event) => {
+            if (event.data instanceof ArrayBuffer) {
+                const buffer = new Uint8Array(event.data);
+                parent.postMessage({ pluginMessage: { type: 'wsMessage', bytes: buffer } }, '*');
+            }
+        };
+        // Обработчик ошибок
+        ws.onerror = (err) => {
+        };
+        // Обработчик закрытия соединения
+        ws.onclose = () => {
+            setTimeout(connectWebSocket, 3000); // переподключение
+        };
+    }
+    // Инициализация подключения
+    connectWebSocket();
 
-
+    // Обработчик сообщений от плагина
+    onmessage = (event) => {
+        const msg = event.data.pluginMessage;
+        if (msg.type === "requestPage" && ws.readyState === WebSocket.OPEN) {
+            ws.send(msg.png); // Отправка PNG данных на сервер
+            console.log("Sent PNG data to WebSocket server");
+        }
+    };
 </script>
