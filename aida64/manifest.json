@@ -12,7 +12,11 @@
   "ui": "ui.html",
   "networkAccess": {
     "allowedDomains": [
-      "none"
+      "*"
+    ],
+    "reasoning": "For fetching data from local AIDA64 instance.",
+    "devAllowedDomains": [
+      "ws://localhost:6876"
     ]
   }
 }
