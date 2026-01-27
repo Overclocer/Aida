@@ -52,3 +52,7 @@ compile_commands.json
 *creator.user*
 
 *_qmlcache.qrc
+se64/.qmlls.ini
+/se64/build/Desktop_Qt_6_10_0_MinGW_64_bit-Debug/.qtc_clangd/.cache/clangd/index
+/se64/build/Desktop_Qt_6_10_0_MinGW_64_bit-Debug/.rcc/qmlcache/appse64_ui/pages
+/se64/build
