@@ -27,6 +27,7 @@ class WSServer : public QObject
     {
         Empty = 0x00,
         RequestPage = 0x01,
+        RequestNodes = 0x02,
     };
 
     enum class TaskMessageResponseStatus : uint8_t
@@ -42,7 +43,7 @@ class WSServer : public QObject
     {
         WSServer::TypeMessage _type = WSServer::TypeMessage::Empty;
         uint32_t _timeTimeoutMs = 0;
-        QByteArray _data;
+        QVector<QByteArray> _data;
     };
 
     /*!
@@ -52,7 +53,7 @@ class WSServer : public QObject
     {
         WSServer::TypeMessage _type = WSServer::TypeMessage::Empty;
         WSServer::TaskMessageResponseStatus _status = WSServer::TaskMessageResponseStatus::Ok;
-        QByteArray _data;
+        QVector<QByteArray> _data;
     };
 
     /*!
@@ -92,6 +93,11 @@ class WSServer : public QObject
     void onTimeout();
 
   private:
+    QVector<QByteArray> decode(const QByteArray& bytes);
+    QByteArray encode(const QVector<QByteArray>& elements);
+    const char Delimiter = char(0xFF);
+    const char Esc = char(0xFE);
+
     QWebSocketServer* _server = nullptr;
     QWebSocket* _client = nullptr;
     qint16 _port = 6876;

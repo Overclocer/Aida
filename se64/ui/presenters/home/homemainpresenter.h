@@ -26,6 +26,7 @@ class HomeMainPresenter : public QObject
     Q_INVOKABLE QStringList getStatusList() const;
 
     Q_INVOKABLE void restartServer();
+    Q_INVOKABLE void resetImage();
     Q_INVOKABLE bool getLock();
 
   private:

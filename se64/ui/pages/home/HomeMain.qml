@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Qt.labs.animation
 
 // Исходник
 // Соотнесения
@@ -44,13 +45,74 @@ Item {
         }
     }
 
-    Image {
-        id: img
-        width: 400
-        height: 400
+    Item {
+        id: flick
+        z: -1
+
+        anchors {
+            top: parent.top
+            right: parent.right
+            left: parent.left
+            bottom: sep1.top
+        }
+
+        clip: true
+
+        Image {
+            id: img
+
+            property bool first: false
+
+            fillMode: Image.PreserveAspectFit
+            asynchronous: true
+
+            onStatusChanged: {
+                if (img.status == Image.Ready && !first) {
+                    x = (flick.width - width) / 2;
+                    y = (flick.height - height) / 2;
+                    first = true;
+                }
+            }
+
+            Rectangle {
+                id: imgWrap
+
+                width: img.width + border.width * 2
+                height: img.height + border.width * 2
+                anchors.centerIn: parent
+                color: "transparent"
+                border.color: hover.hovered ? Dark64.colorHighlighted : Dark64.colorControlBase
+                border.width: Dark64.sizeBorder * 2
+                radius: 5
+
+                DragHandler {
+                    target: img
+                }
+
+                WheelHandler {
+                    target: img
+                    property: "scale"
+                    targetTransformAroundCursor: false
+
+                    onWheel: event => {
+                        if (img.scale < 0.2) {
+                            img.scale = 0.2;
+                        }
+
+                        if (img.scale > 4) {
+                            img.scale = 4;
+                        }
+                    }
+                }
+
+                HoverHandler {
+                    id: hover
+                }
+            }
+        }
     }
 
-    Item {
+    Rectangle {
         id: rightMenuWrap
 
         anchors {
@@ -61,7 +123,11 @@ Item {
         }
 
         width: 42
-        height: rightMenu.implicitHeight
+        height: rightMenu.implicitHeight + rightMenu.anchors.margins * 2
+        color: Dark64.colorBackgroundBase
+        border.width: Dark64.sizeBorder
+        border.color: Dark64.colorBorder
+        radius: 5
 
         ColumnLayout {
             id: rightMenu
@@ -172,7 +238,7 @@ Item {
         }
     }
 
-    Item {
+    Rectangle {
         id: leftMenuWrap
 
         anchors {
@@ -183,7 +249,11 @@ Item {
         }
 
         width: 42
-        height: leftMenu.implicitHeight
+        height: leftMenu.implicitHeight + leftMenu.anchors.margins * 2
+        color: Dark64.colorBackgroundBase
+        border.width: Dark64.sizeBorder
+        border.color: Dark64.colorBorder
+        radius: 5
 
         ColumnLayout {
             id: leftMenu
@@ -211,10 +281,30 @@ Item {
                     r.presenter.restartServer();
                 }
             }
+
+            Button64 {
+                Layout.fillWidth: true
+                Layout.preferredHeight: width
+                icon.source: "qrc:/icons/icon/restart2.svg"
+                padding: 1
+                backgroundRadius: 4
+                backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
+
+                Tooltip64 {
+                    parent: parent
+                    visible: parent.hovered
+                    text: qsTr("Переполучить текущую страницу")
+                    delay: 500
+                }
+
+                onClicked: {
+                    r.presenter.resetImage();
+                }
+            }
         }
     }
 
-    Item {
+    Rectangle {
         id: bottomMenuWrap
 
         anchors {
@@ -223,8 +313,12 @@ Item {
             bottomMargin: 10
         }
 
-        width: bottomMenu.implicitWidth
+        width: bottomMenu.implicitWidth + bottomMenu.anchors.margins * 2
         height: 42
+        color: Dark64.colorBackgroundBase
+        border.width: Dark64.sizeBorder
+        border.color: Dark64.colorBorder
+        radius: 5
 
         RowLayout {
             id: bottomMenu

@@ -5,6 +5,7 @@ using namespace Aida;
 MatchingMainPresenter::MatchingMainPresenter(Generator& generator, QObject* parent) : _generator(generator), QObject{parent}
 {
     connect(&_generator, &Generator::columnsChanged, this, &MatchingMainPresenter::columnsChanged);
+    connect(&_generator, &Generator::nodesChanged, this, &MatchingMainPresenter::nodesChanged);
 
     _matchingListModel = new MatchingListModel(_generator.getMatchingRef(), this);
 
@@ -41,4 +42,10 @@ void MatchingMainPresenter::columnsChanged()
 {
     auto c = _generator.getColumns();
     _matchingListModel->setColumns(c);
+}
+
+void MatchingMainPresenter::nodesChanged()
+{
+    auto n = _generator.getNodes();
+    _matchingListModel->setLayers(n);
 }

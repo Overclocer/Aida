@@ -88,13 +88,19 @@ bool WSServer::execTasks()
 
     _lastTask = _tasks.dequeue();
 
-    QByteArray msg;
-    msg.append(static_cast<char>(_lastTask._type));
-    msg.append(std::move(_lastTask._data));
+    QVector<QByteArray> msg;
+    msg.append(QByteArray());
+    msg.last().append(static_cast<char>(_lastTask._type));
+
+    for (const auto& item : _lastTask._data)
+    {
+        msg.append(QByteArray());
+        msg.last().append(item);
+    }
 
     emit taskStarted(_lastTask);
 
-    _client->sendBinaryMessage(msg);
+    _client->sendBinaryMessage(encode(msg));
 
     _timer.start(_lastTask._timeTimeoutMs);
 
@@ -150,7 +156,7 @@ void WSServer::onBinaryMessageReceived(const QByteArray& message)
     TaskMessageResponse response;
     response._type = _lastTask._type;
     response._status = WSServer::TaskMessageResponseStatus::Ok;
-    response._data = message;
+    response._data = decode(message);
 
     emit taskFinished(response);
 
@@ -190,4 +196,54 @@ void WSServer::onTimeout()
     {
         emit tasksEnd();
     }
+}
+
+QByteArray WSServer::encode(const QVector<QByteArray>& elements)
+{
+    QByteArray result;
+
+    for (const auto& el : elements)
+    {
+        for (char b : el)
+        {
+            if (b == Delimiter || b == Esc)
+            {
+                result.append(Esc);
+            }
+            result.append(b);
+        }
+        result.append(Delimiter);
+    }
+
+    return result;
+}
+
+QVector<QByteArray> WSServer::decode(const QByteArray& bytes)
+{
+    QVector<QByteArray> elements;
+    QByteArray temp;
+
+    int i = 0;
+    while (i < bytes.size())
+    {
+        char b = bytes[i++];
+        if (b == Esc)
+        {
+            if (i < bytes.size())
+            {
+                temp.append(bytes[i++]);
+            }
+        }
+        else if (b == Delimiter)
+        {
+            elements.append(temp);
+            temp.clear();
+        }
+        else
+        {
+            temp.append(b);
+        }
+    }
+
+    return elements;
 }

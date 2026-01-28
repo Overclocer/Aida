@@ -32,6 +32,11 @@ void HomeMainPresenter::restartServer()
     _generator.restartServer();
 }
 
+void HomeMainPresenter::resetImage()
+{
+    _generator.resetImage();
+}
+
 bool HomeMainPresenter::getLock()
 {
     return _generator.getLock();

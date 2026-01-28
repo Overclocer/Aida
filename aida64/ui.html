@@ -32,5 +32,9 @@
             ws.send(msg.png); // Отправка PNG данных на сервер
             console.log("Sent PNG data to WebSocket server");
         }
+        if (msg.type === "requestNodes" && ws.readyState === WebSocket.OPEN) {
+            ws.send(msg.nodes); // Отправка данных о нодах на сервер
+            console.log("Sent nodes data to WebSocket server");
+        }
     };
 </script>

@@ -52,7 +52,12 @@ class Generator : public QObject
     void taskFinished(const WSServer::TaskMessageResponse& response);
     void tasksEnd();
 
-    void handlerRequestPage(const QByteArray& page);
+    void handlerRequestPage(const QVector<QByteArray>& page);
+    void handlerRequestNodes(const QVector<QByteArray>& nodes);
+
+    void resetImage();
+
+    QStringList getNodes();
     /// _________________Reader_________________ ///
     /*!
      * @brief Открыть исходный файл.
@@ -90,14 +95,12 @@ class Generator : public QObject
     QVector<Matching>& getMatchingRef();
 
   private:
-    enum class TypeOperation
-    {
-    };
-
     WSServer _server;
     QString _lastMessage;
     std::unique_ptr<IReader> _reader;
     QVector<Matching> _matching;
+    QStringList _nodes;
+
     bool _lock = false;
     int _lockPrior = 0;
   signals:
@@ -108,6 +111,7 @@ class Generator : public QObject
     void columnsChanged();
     void lockChanged();
     void pageReceived(const QImage& page);
+    void nodesChanged();
 };
 } // namespace Aida
 #endif // GENERATOR_H

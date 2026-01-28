@@ -71,6 +71,7 @@ void Generator::clientConnected()
 
     setLock(true, 10);
     _server.addTask({._type = WSServer::TypeMessage::RequestPage, ._timeTimeoutMs = 3000});
+    _server.addTask({._type = WSServer::TypeMessage::RequestNodes, ._timeTimeoutMs = 3000});
     _server.execTasks();
 }
 
@@ -109,6 +110,10 @@ void Generator::taskFinished(const WSServer::TaskMessageResponse& response)
         addMessage("Страница получена, обработка...");
         handlerRequestPage(response._data);
         break;
+    case WSServer::TypeMessage::RequestNodes:
+        addMessage("Ноды получены");
+        handlerRequestNodes(response._data);
+        break;
     default:
         break;
     }
@@ -120,9 +125,15 @@ void Generator::tasksEnd()
     qDebug() << "tasks end";
 }
 
-void Generator::handlerRequestPage(const QByteArray& page)
+void Generator::handlerRequestPage(const QVector<QByteArray>& page)
 {
     setLock(true, 11);
+
+    if (page.size() < 1)
+    {
+        addMessage("Не получилось декодировать текущую страницу");
+        return;
+    }
 
     QPointer<Generator> self = this;
 
@@ -133,9 +144,9 @@ void Generator::handlerRequestPage(const QByteArray& page)
         }
 
         QImage img;
-        if (!img.loadFromData(page, "PNG"))
+        if (!img.loadFromData(page[0], "PNG"))
         {
-            qWarning("Failed to decode PNG");
+            self->addMessage("Не получилось декодировать текущую страницу");
             return;
         }
 
@@ -144,9 +155,34 @@ void Generator::handlerRequestPage(const QByteArray& page)
             [self, img]() {
                 self->pageReceived(img);
                 self->setLock(false, 11);
+                self->addMessage("Текущая страница загружена");
             },
             Qt::QueuedConnection);
     });
+}
+
+void Generator::handlerRequestNodes(const QVector<QByteArray>& nodes)
+{
+    _nodes.clear();
+    for (const auto& item : nodes)
+    {
+        _nodes.append(QString::fromUtf8(item));
+    }
+    emit nodesChanged();
+}
+
+void Generator::resetImage()
+{
+    addMessage("Запрос текущей страницы с плагина...");
+
+    setLock(true, 10);
+    _server.addTask({._type = WSServer::TypeMessage::RequestPage, ._timeTimeoutMs = 3000});
+    _server.execTasks();
+}
+
+QStringList Generator::getNodes()
+{
+    return _nodes;
 }
 
 void Generator::openFile(const QString& file)

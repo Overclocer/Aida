@@ -24,6 +24,7 @@ class MatchingMainPresenter : public QObject
 
   private slots:
     void columnsChanged();
+    void nodesChanged();
 
   private:
     Generator& _generator;
