@@ -40,6 +40,32 @@ Rectangle {
         offset.y: 0
     }
 
+    MouseArea {
+        id: dragArea
+        anchors.fill: parent
+        drag.target: r
+
+        onPressed: function (mouse) {
+            r.dragStartX = mouse.x;
+            r.dragStartY = mouse.y;
+            r.focus = true;
+        }
+
+        onReleased: function (mouse) {}
+
+        onPositionChanged: function (mouse) {
+            var newX = r.x + mouse.x - r.dragStartX;
+            var newY = r.y + mouse.y - r.dragStartY;
+
+            // Ограничиваем перемещение внутри родителя r
+            newX = Math.max(0, Math.min(newX, r.widthParent - r.width));
+            newY = Math.max(0, Math.min(newY, r.heightParent - r.height));
+
+            r.x = newX;
+            r.y = newY;
+        }
+    }
+
     Item {
         id: headerWrap
 
@@ -71,32 +97,6 @@ Rectangle {
                 font.pointSize: 10.5
                 font.weight: 600
                 color: Dark64.colorControlLighter
-
-                MouseArea {
-                    id: dragArea
-                    anchors.fill: parent
-                    drag.target: r
-
-                    onPressed: function (mouse) {
-                        r.dragStartX = mouse.x;
-                        r.dragStartY = mouse.y;
-                        r.focus = true;
-                    }
-
-                    onReleased: function (mouse) {}
-
-                    onPositionChanged: function (mouse) {
-                        var newX = r.x + mouse.x - r.dragStartX;
-                        var newY = r.y + mouse.y - r.dragStartY;
-
-                        // Ограничиваем перемещение внутри родителя r
-                        newX = Math.max(0, Math.min(newX, r.widthParent - r.width));
-                        newY = Math.max(0, Math.min(newY, r.heightParent - r.height));
-
-                        r.x = newX;
-                        r.y = newY;
-                    }
-                }
             }
 
             Button64 {
@@ -183,7 +183,7 @@ Rectangle {
             spacing: 7
 
             Text {
-                Layout.preferredWidth: implicitWidth + 8
+                Layout.preferredWidth: 30
                 Layout.fillHeight: true
                 Layout.alignment: Qt.AlignLeft
                 horizontalAlignment: Text.AlignLeft
@@ -274,7 +274,7 @@ Rectangle {
                 spacing: 7
 
                 Text {
-                    Layout.preferredWidth: implicitWidth + 8
+                    Layout.preferredWidth: 30
                     Layout.fillHeight: true
                     Layout.alignment: Qt.AlignLeft
                     horizontalAlignment: Text.AlignLeft

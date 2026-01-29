@@ -49,6 +49,32 @@ Rectangle {
         }
     }
 
+    MouseArea {
+        id: dragArea
+        anchors.fill: parent
+        drag.target: r
+
+        onPressed: function (mouse) {
+            r.dragStartX = mouse.x;
+            r.dragStartY = mouse.y;
+            r.focus = true;
+        }
+
+        onReleased: function (mouse) {}
+
+        onPositionChanged: function (mouse) {
+            var newX = r.x + mouse.x - r.dragStartX;
+            var newY = r.y + mouse.y - r.dragStartY;
+
+            // Ограничиваем перемещение внутри родителя r
+            newX = Math.max(0, Math.min(newX, r.widthParent - r.width));
+            newY = Math.max(0, Math.min(newY, r.heightParent - r.height));
+
+            r.x = newX;
+            r.y = newY;
+        }
+    }
+
     Item {
         id: headerWrap
 
@@ -80,32 +106,6 @@ Rectangle {
                 font.pointSize: 10.5
                 font.weight: 600
                 color: Dark64.colorControlLighter
-
-                MouseArea {
-                    id: dragArea
-                    anchors.fill: parent
-                    drag.target: r
-
-                    onPressed: function (mouse) {
-                        r.dragStartX = mouse.x;
-                        r.dragStartY = mouse.y;
-                        r.focus = true;
-                    }
-
-                    onReleased: function (mouse) {}
-
-                    onPositionChanged: function (mouse) {
-                        var newX = r.x + mouse.x - r.dragStartX;
-                        var newY = r.y + mouse.y - r.dragStartY;
-
-                        // Ограничиваем перемещение внутри родителя r
-                        newX = Math.max(0, Math.min(newX, r.widthParent - r.width));
-                        newY = Math.max(0, Math.min(newY, r.heightParent - r.height));
-
-                        r.x = newX;
-                        r.y = newY;
-                    }
-                }
             }
 
             Button64 {
@@ -147,13 +147,13 @@ Rectangle {
         }
 
         InputBlock64 {
-            title: "Исходный файл:"
+            title: "Файл:"
             Layout.fillWidth: true
             Layout.preferredHeight: 30
             description: "Файл, используемый для генерации"
 
             Button64 {
-                Layout.preferredWidth: 400
+                Layout.preferredWidth: 200
                 Layout.preferredHeight: 30
 
                 padding: 0
@@ -172,13 +172,13 @@ Rectangle {
         }
 
         InputBlock64 {
-            title: "Имя файла:"
+            title: "Имя:"
             Layout.fillWidth: true
             Layout.preferredHeight: 30
             description: "Имя файла, используемого для генерации"
 
             TextFrame64 {
-                Layout.preferredWidth: 400
+                Layout.preferredWidth: 200
                 Layout.preferredHeight: 30
                 textColor: r.presenter.fileName === "" ? Dark64.colorControlBase : Dark64.colorControlLighter
                 text: r.presenter.fileName === "" ? "test.xlsx" : r.presenter.fileName
@@ -186,13 +186,13 @@ Rectangle {
         }
 
         InputBlock64 {
-            title: "Исходная позиция:"
+            title: "Исходник:"
             Layout.fillWidth: true
             Layout.preferredHeight: 30
             description: "Исходник данных внутри файла. Лист - Excel-файл"
 
             ComboBox64 {
-                Layout.preferredWidth: 400
+                Layout.preferredWidth: 200
                 Layout.preferredHeight: 30
                 currentIndex: -1
 
@@ -213,7 +213,7 @@ Rectangle {
             description: "Условие выборки. Диапазон колонок - Excel-файл"
 
             TextField64 {
-                Layout.preferredWidth: 400
+                Layout.preferredWidth: 200
                 Layout.preferredHeight: 30
                 placeholderText: "B6:F6"
                 text: r.presenter.condition

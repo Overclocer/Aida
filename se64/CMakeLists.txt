@@ -60,6 +60,8 @@ qt_add_qml_module(appse64
         SOURCES ui/listmodels/matchinglistmodel.h ui/listmodels/matchinglistmodel.cpp
         SOURCES logic/generator/matching.h
         SOURCES logic/generator/imageprovider.h
+        QML_FILES ui/pages/settings/SettingsMain.qml
+        SOURCES ui/presenters/home/saveformatmainpresenter.h ui/presenters/home/saveformatmainpresenter.cpp
 )
 
 set(QT_ENABLE_QMLCACHEGEN $<NOT:$<CONFIG:Debug>>)

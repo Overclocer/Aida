@@ -404,6 +404,17 @@ QVector<Matching>& Generator::getMatchingRef()
     return _matching;
 }
 
+QString Generator::getPathToSave() const
+{
+    return _pathToSave;
+}
+
+void Generator::setPathToSave(const QString& path)
+{
+    _pathToSave = path;
+    emit pathToSaveChanged();
+}
+
 void Generator::next()
 {
     if (_reader->next())

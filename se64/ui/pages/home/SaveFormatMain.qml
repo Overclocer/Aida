@@ -49,6 +49,32 @@ Rectangle {
         }
     }
 
+    MouseArea {
+        id: dragArea
+        anchors.fill: parent
+        drag.target: r
+
+        onPressed: function (mouse) {
+            r.dragStartX = mouse.x;
+            r.dragStartY = mouse.y;
+            r.focus = true;
+        }
+
+        onReleased: function (mouse) {}
+
+        onPositionChanged: function (mouse) {
+            var newX = r.x + mouse.x - r.dragStartX;
+            var newY = r.y + mouse.y - r.dragStartY;
+
+            // Ограничиваем перемещение внутри родителя r
+            newX = Math.max(0, Math.min(newX, r.widthParent - r.width));
+            newY = Math.max(0, Math.min(newY, r.heightParent - r.height));
+
+            r.x = newX;
+            r.y = newY;
+        }
+    }
+
     Item {
         id: headerWrap
 
@@ -80,32 +106,6 @@ Rectangle {
                 font.pointSize: 10.5
                 font.weight: 600
                 color: Dark64.colorControlLighter
-
-                MouseArea {
-                    id: dragArea
-                    anchors.fill: parent
-                    drag.target: r
-
-                    onPressed: function (mouse) {
-                        r.dragStartX = mouse.x;
-                        r.dragStartY = mouse.y;
-                        r.focus = true;
-                    }
-
-                    onReleased: function (mouse) {}
-
-                    onPositionChanged: function (mouse) {
-                        var newX = r.x + mouse.x - r.dragStartX;
-                        var newY = r.y + mouse.y - r.dragStartY;
-
-                        // Ограничиваем перемещение внутри родителя r
-                        newX = Math.max(0, Math.min(newX, r.widthParent - r.width));
-                        newY = Math.max(0, Math.min(newY, r.heightParent - r.height));
-
-                        r.x = newX;
-                        r.y = newY;
-                    }
-                }
             }
 
             Button64 {
@@ -144,6 +144,66 @@ Rectangle {
             leftMargin: 15
             rightMargin: 15
             bottomMargin: 15
+        }
+
+        InputBlock64 {
+            title: "Папка:"
+            Layout.fillWidth: true
+            Layout.preferredHeight: 30
+            description: "Выбрать папку для сохранения результата генерации"
+
+            Button64 {
+                Layout.preferredWidth: 200
+                Layout.preferredHeight: 30
+
+                padding: 0
+                backgroundColor: Dark64.colorBackgroundLighter
+                backgroundBorderColor: hovered ? Dark64.colorHighlighted : Dark64.colorBorder
+                backgroundBorderWidth: Dark64.sizeBorder
+                backgroundRadius: 4
+                palette.buttonText: Dark64.colorControlLighter
+
+                text: "Выбрать папку"
+
+                onClicked: {
+                    fileDialog.open();
+                }
+            }
+        }
+
+        InputBlock64 {
+            title: "Текущая папка:"
+            Layout.fillWidth: true
+            Layout.preferredHeight: 30
+            description: "Текущая папка сохранения результата генерации"
+
+            TextFrame64 {
+                Layout.preferredWidth: 200
+                Layout.preferredHeight: 30
+                textColor: r.presenter.fileName === "" ? Dark64.colorControlBase : Dark64.colorControlLighter
+                text: r.presenter.fileName === "" ? "test.xlsx" : r.presenter.fileName
+            }
+        }
+
+        InputBlock64 {
+            title: "Формат генерации:"
+            Layout.fillWidth: true
+            Layout.preferredHeight: 30
+            description: "Формат изображений для результата генерации"
+
+            ComboBox64 {
+                Layout.preferredWidth: 200
+                Layout.preferredHeight: 30
+                currentIndex: -1
+
+                textColor: currentIndex === -1 ? Dark64.colorControlBase : Dark64.colorControlLighter
+                displayText: currentIndex === -1 ? "Sheet1" : currentText
+                model: r.presenter.sources
+
+                onCurrentTextChanged: {
+                    r.presenter.setSource(currentText);
+                }
+            }
         }
     }
 }

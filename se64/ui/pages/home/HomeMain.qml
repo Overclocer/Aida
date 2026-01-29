@@ -3,11 +3,6 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import Qt.labs.animation
 
-// Исходник
-// Соотнесения
-// Формат сохранения
-// Данные в Live-режиме
-
 Item {
     id: r
     property HomeMainPresenter presenter: FactoryPresenter.createHomeMainPresenter(this)
@@ -518,7 +513,7 @@ Item {
         x: rightMenuWrap.x - width - 10
         y: rightMenuWrap.y + 10
 
-        width: 650
+        width: 350
 
         visible: false
     }
@@ -540,7 +535,7 @@ Item {
         x: rightMenuWrap.x - width - 10
         y: rightMenuWrap.y + 10
 
-        width: 650
+        width: 400
 
         visible: false
     }

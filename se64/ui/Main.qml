@@ -125,29 +125,29 @@ Window {
                     Layout.fillHeight: true
                 }
 
-                // Button64 {
-                //     readonly property int index: 3
+                Button64 {
+                    readonly property int index: 1//3
 
-                //     Layout.fillWidth: true
-                //     Layout.preferredHeight: width
-                //     icon.source: "qrc:/icons/icon/settings.svg"
-                //     padding: 1
-                //     backgroundRadius: 4
-                //     backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
-                //     icon.color: index === parent.activeIndex ? Dark64.colorControlLighter : Dark64.colorControlBase
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: width
+                    icon.source: "qrc:/icons/icon/settings.svg"
+                    padding: 1
+                    backgroundRadius: 4
+                    backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
+                    icon.color: index === parent.activeIndex ? Dark64.colorControlLighter : Dark64.colorControlBase
 
-                //     onClicked: {
-                //         parent.activeIndex = index;
-                //         root.namePage = "настройки";
-                //     }
+                    onClicked: {
+                        parent.activeIndex = index;
+                        root.namePage = "настройки";
+                    }
 
-                //     Tooltip64 {
-                //         parent: parent
-                //         visible: parent.hovered
-                //         text: qsTr("Настройки")
-                //         delay: 500
-                //     }
-                // }
+                    Tooltip64 {
+                        parent: parent
+                        visible: parent.hovered
+                        text: qsTr("Настройки")
+                        delay: 500
+                    }
+                }
 
                 // Button64 {
                 //     readonly property int index: 4
@@ -188,13 +188,19 @@ Window {
             color: Dark64.colorBorder
         }
 
-        HomeMain {
+        StackLayout {
             anchors {
                 top: parent.top
                 right: parent.right
                 left: sep1.right
                 bottom: parent.bottom
             }
+
+            currentIndex: menu.activeIndex
+
+            HomeMain {}
+
+            SettingsMain {}
         }
     }
 }
