@@ -1,17 +1,17 @@
 import QtQuick
 import QtQuick.Effects
 import QtQuick.Layouts
+import QtQuick.Dialogs
 
 Rectangle {
     id: r
+    property SourceDataMainPresenter presenter: FactoryPresenter.createSourceDataMainPresenter(this)
 
     property real dragStartX: 0
     property real dragStartY: 0
     property int widthParent: parent.width
     property int heightParent: parent.height
 
-    width: 300
-    height: 300
     color: Dark64.colorBackgroundBase
     radius: Dark64.sizeBorderRadius
     border.color: Dark64.colorBorder
@@ -22,6 +22,8 @@ Rectangle {
     onActiveFocusChanged: {
         z = activeFocus ? 2 : 1;
     }
+
+    height: headerWrap.height + content.implicitHeight + headerWrap.anchors.margins * 2 + content.anchors.topMargin + content.anchors.bottomMargin + border.width
 
     RectangularShadow {
         anchors.fill: parent
@@ -36,6 +38,17 @@ Rectangle {
         offset.y: 0
     }
 
+    FileDialog {
+        id: fileDialog
+        title: "Выберите файл"
+        nameFilters: ["Excel file (*.xlsx)"]
+        fileMode: FileDialog.OpenFile
+
+        onAccepted: {
+            r.presenter.openFile(selectedFile);
+        }
+    }
+
     Item {
         id: headerWrap
 
@@ -43,8 +56,6 @@ Rectangle {
             top: r.top
             right: r.right
             left: r.left
-            margins: 4
-            leftMargin: 6
         }
 
         height: 42
@@ -54,18 +65,20 @@ Rectangle {
 
             anchors.fill: headerWrap
             anchors.margins: 6
+            anchors.leftMargin: 15
+            anchors.rightMargin: 15
             spacing: 7
 
             Text {
                 id: headerText
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                text: "Формат сохранения"
+                text: "Формат сохранения данных"
                 horizontalAlignment: Text.AlignLeft
                 verticalAlignment: Text.AlignVCenter
-                font.family: Dark64.fontMedium.name
+                font.family: Dark64.fontSemiBold.name
                 font.pointSize: 10.5
-                font.weight: 500
+                font.weight: 600
                 color: Dark64.colorControlLighter
 
                 MouseArea {
@@ -98,7 +111,7 @@ Rectangle {
             Button64 {
                 Layout.fillHeight: true
                 Layout.preferredWidth: height
-                icon.source: "qrc:/icons/icon/close.svg"
+                icon.source: "qrc:/icons/icon/close_big.svg"
                 padding: 1
                 backgroundRadius: 4
                 backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
@@ -114,6 +127,23 @@ Rectangle {
                     r.visible = false;
                 }
             }
+        }
+    }
+
+    ColumnLayout {
+        id: content
+
+        spacing: 14
+
+        anchors {
+            top: headerWrap.bottom
+            right: parent.right
+            left: parent.left
+            bottom: parent.bottom
+            topMargin: 10
+            leftMargin: 15
+            rightMargin: 15
+            bottomMargin: 15
         }
     }
 }

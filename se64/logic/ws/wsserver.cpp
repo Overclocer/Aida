@@ -89,7 +89,7 @@ bool WSServer::execTasks()
             _tasks.clear();
             return false;
         }
-        _lastTask = _tasks.dequeue();
+        _lastTask = _tasks.dequeue(); // TODO: ?????
         task = _lastTask;
     }
 
@@ -119,7 +119,6 @@ void WSServer::onNewConnection()
         qDebug() << "Server: nextPendingConnection() returned nullptr";
         return;
     }
-
     // Если клиент уже есть, не подключаем.
     if (_client)
     {

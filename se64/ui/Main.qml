@@ -2,7 +2,6 @@ pragma ComponentBehavior: Bound
 
 import QtCore
 import QtQuick
-import QtQuick.VectorImage
 import QtQuick.Window
 import QtQuick.Controls
 import QtQuick.Layouts
@@ -73,106 +72,106 @@ Window {
                     }
                 }
 
-                Button64 {
-                    readonly property int index: 1
+                // Button64 {
+                //     readonly property int index: 1
 
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: width
-                    icon.source: "qrc:/icons/icon/gallery.svg"
-                    padding: 1
-                    backgroundRadius: 4
-                    backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
-                    icon.color: index === parent.activeIndex ? Dark64.colorControlLighter : Dark64.colorControlBase
+                //     Layout.fillWidth: true
+                //     Layout.preferredHeight: width
+                //     icon.source: "qrc:/icons/icon/gallery.svg"
+                //     padding: 1
+                //     backgroundRadius: 4
+                //     backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
+                //     icon.color: index === parent.activeIndex ? Dark64.colorControlLighter : Dark64.colorControlBase
 
-                    onClicked: {
-                        parent.activeIndex = index;
-                        root.namePage = "галерея";
-                    }
+                //     onClicked: {
+                //         parent.activeIndex = index;
+                //         root.namePage = "галерея";
+                //     }
 
-                    Tooltip64 {
-                        parent: parent
-                        visible: parent.hovered
-                        text: qsTr("Галерея генерации")
-                        delay: 500
-                    }
-                }
+                //     Tooltip64 {
+                //         parent: parent
+                //         visible: parent.hovered
+                //         text: qsTr("Галерея генерации")
+                //         delay: 500
+                //     }
+                // }
 
-                Button64 {
-                    readonly property int index: 2
+                // Button64 {
+                //     readonly property int index: 2
 
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: width
-                    icon.source: "qrc:/icons/icon/template.svg"
-                    padding: 1
-                    backgroundRadius: 4
-                    backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
-                    icon.color: index === parent.activeIndex ? Dark64.colorControlLighter : Dark64.colorControlBase
+                //     Layout.fillWidth: true
+                //     Layout.preferredHeight: width
+                //     icon.source: "qrc:/icons/icon/template.svg"
+                //     padding: 1
+                //     backgroundRadius: 4
+                //     backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
+                //     icon.color: index === parent.activeIndex ? Dark64.colorControlLighter : Dark64.colorControlBase
 
-                    onClicked: {
-                        parent.activeIndex = index;
-                        root.namePage = "шаблоны";
-                    }
+                //     onClicked: {
+                //         parent.activeIndex = index;
+                //         root.namePage = "шаблоны";
+                //     }
 
-                    Tooltip64 {
-                        parent: parent
-                        visible: parent.hovered
-                        text: qsTr("Шаблоны генерации")
-                        delay: 500
-                    }
-                }
+                //     Tooltip64 {
+                //         parent: parent
+                //         visible: parent.hovered
+                //         text: qsTr("Шаблоны генерации")
+                //         delay: 500
+                //     }
+                // }
 
                 Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
                 }
 
-                Button64 {
-                    readonly property int index: 3
+                // Button64 {
+                //     readonly property int index: 3
 
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: width
-                    icon.source: "qrc:/icons/icon/settings.svg"
-                    padding: 1
-                    backgroundRadius: 4
-                    backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
-                    icon.color: index === parent.activeIndex ? Dark64.colorControlLighter : Dark64.colorControlBase
+                //     Layout.fillWidth: true
+                //     Layout.preferredHeight: width
+                //     icon.source: "qrc:/icons/icon/settings.svg"
+                //     padding: 1
+                //     backgroundRadius: 4
+                //     backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
+                //     icon.color: index === parent.activeIndex ? Dark64.colorControlLighter : Dark64.colorControlBase
 
-                    onClicked: {
-                        parent.activeIndex = index;
-                        root.namePage = "настройки";
-                    }
+                //     onClicked: {
+                //         parent.activeIndex = index;
+                //         root.namePage = "настройки";
+                //     }
 
-                    Tooltip64 {
-                        parent: parent
-                        visible: parent.hovered
-                        text: qsTr("Настройки")
-                        delay: 500
-                    }
-                }
+                //     Tooltip64 {
+                //         parent: parent
+                //         visible: parent.hovered
+                //         text: qsTr("Настройки")
+                //         delay: 500
+                //     }
+                // }
 
-                Button64 {
-                    readonly property int index: 4
+                // Button64 {
+                //     readonly property int index: 4
 
-                    Layout.fillWidth: true
-                    Layout.preferredHeight: width
-                    icon.source: "qrc:/icons/icon/help.svg"
-                    padding: 1
-                    backgroundRadius: 4
-                    backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
-                    icon.color: index === parent.activeIndex ? Dark64.colorControlLighter : Dark64.colorControlBase
+                //     Layout.fillWidth: true
+                //     Layout.preferredHeight: width
+                //     icon.source: "qrc:/icons/icon/help.svg"
+                //     padding: 1
+                //     backgroundRadius: 4
+                //     backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
+                //     icon.color: index === parent.activeIndex ? Dark64.colorControlLighter : Dark64.colorControlBase
 
-                    onClicked: {
-                        parent.activeIndex = index;
-                        root.namePage = "помощь";
-                    }
+                //     onClicked: {
+                //         parent.activeIndex = index;
+                //         root.namePage = "помощь";
+                //     }
 
-                    Tooltip64 {
-                        parent: parent
-                        visible: parent.hovered
-                        text: qsTr("Помощь")
-                        delay: 500
-                    }
-                }
+                //     Tooltip64 {
+                //         parent: parent
+                //         visible: parent.hovered
+                //         text: qsTr("Помощь")
+                //         delay: 500
+                //     }
+                // }
             }
         }
 

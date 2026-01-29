@@ -189,6 +189,32 @@ void Generator::handlerRequestPage(const QVector<QByteArray>& page)
             return;
         }
 
+        {
+            // Путь к папке запуска приложения
+            QString appDir = QCoreApplication::applicationDirPath();
+
+            // Папка "img"
+            QDir dir(appDir + "/img");
+            if (!dir.exists())
+            {
+                dir.mkpath(".");
+            }
+
+            // Формируем имя файла по текущей дате
+            QString timestamp = QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss");
+            QString filePath = dir.filePath(timestamp + ".png");
+
+            // Сохраняем изображение
+            if (!img.save(filePath, "PNG"))
+            {
+                qWarning() << "Не удалось сохранить изображение в" << filePath;
+            }
+            else
+            {
+                qDebug() << "Изображение сохранено в" << filePath;
+            }
+        }
+
         QMetaObject::invokeMethod(
             self,
             [self, img]() {
@@ -380,8 +406,15 @@ QVector<Matching>& Generator::getMatchingRef()
 
 void Generator::next()
 {
-    _reader->next();
-    generate();
+    if (_reader->next())
+    {
+        addMessage("Следующие данные загружены...");
+        generate();
+    }
+    else
+    {
+        addMessage("Следующие данные закончились");
+    }
 }
 
 void Generator::back()
@@ -395,6 +428,10 @@ void Generator::back()
     {
         addMessage("Предыдущих данных нет");
     }
+}
+
+void Generator::save()
+{
 }
 
 void Generator::generate()

@@ -217,30 +217,30 @@ Item {
                 }
             }
 
-            Button64 {
-                Layout.fillWidth: true
-                Layout.preferredHeight: width
-                icon.source: "qrc:/icons/icon/data_current.svg"
-                padding: 1
-                backgroundRadius: 4
-                backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
-                icon.color: currentDataMain.visible ? Dark64.colorControlLighter : Dark64.colorControlBase
+            // Button64 {
+            //     Layout.fillWidth: true
+            //     Layout.preferredHeight: width
+            //     icon.source: "qrc:/icons/icon/data_current.svg"
+            //     padding: 1
+            //     backgroundRadius: 4
+            //     backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
+            //     icon.color: currentDataMain.visible ? Dark64.colorControlLighter : Dark64.colorControlBase
 
-                Tooltip64 {
-                    parent: parent
-                    visible: parent.hovered
-                    text: qsTr("Текущие данные")
-                    delay: 500
-                }
+            //     Tooltip64 {
+            //         parent: parent
+            //         visible: parent.hovered
+            //         text: qsTr("Текущие данные")
+            //         delay: 500
+            //     }
 
-                onClicked: {
-                    if (currentDataMain.visible) {
-                        currentDataMain.visible = false;
-                    } else {
-                        currentDataMain.visible = true;
-                    }
-                }
-            }
+            //     onClicked: {
+            //         if (currentDataMain.visible) {
+            //             currentDataMain.visible = false;
+            //         } else {
+            //             currentDataMain.visible = true;
+            //         }
+            //     }
+            // }
         }
     }
 
@@ -540,15 +540,17 @@ Item {
         x: rightMenuWrap.x - width - 10
         y: rightMenuWrap.y + 10
 
-        visible: false
-    }
-
-    CurrentDataMain {
-        id: currentDataMain
-
-        x: rightMenuWrap.x - width - 10
-        y: rightMenuWrap.y + 10
+        width: 650
 
         visible: false
     }
+
+    // CurrentDataMain {
+    //     id: currentDataMain
+
+    //     x: rightMenuWrap.x - width - 10
+    //     y: rightMenuWrap.y + 10
+
+    //     visible: false
+    // }
 }

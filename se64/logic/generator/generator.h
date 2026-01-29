@@ -99,6 +99,7 @@ class Generator : public QObject
     /// _________________Generate_________________ ///
     void next();
     void back();
+    void save();
 
   private:
     /// _________________Generate_________________ ///

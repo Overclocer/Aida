@@ -264,6 +264,23 @@ std::map<std::string, std::string> ExcelReader::getColumnData()
 bool ExcelReader::next()
 {
     _currentRow++;
+    auto c = getColumnData();
+
+    size_t s = 0;
+    for (const auto& i : c)
+    {
+        if (i.second.empty())
+        {
+            ++s;
+        }
+    }
+
+    if (s == c.size())
+    {
+        _currentRow--;
+        return false;
+    }
+
     return true;
 }
 
