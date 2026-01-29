@@ -32,9 +32,15 @@ Item {
             bottom: sep1.top
         }
 
-        z: 2
+        z: 4
         visible: r.presenter.lock
         color: Dark64.colorBackgroundLighter
+
+        MouseArea {
+            anchors.fill: parent
+            propagateComposedEvents: false
+            onClicked: {}
+        }
 
         BusyIndicator {
             anchors.centerIn: parent
@@ -357,6 +363,10 @@ Item {
                     text: qsTr("К предыдущим данным")
                     delay: 500
                 }
+
+                onClicked: {
+                    r.presenter.back();
+                }
             }
 
             Button64 {
@@ -388,6 +398,10 @@ Item {
                     visible: parent.hovered
                     text: qsTr("К следующим данным")
                     delay: 500
+                }
+
+                onClicked: {
+                    r.presenter.next();
                 }
             }
 
@@ -431,7 +445,7 @@ Item {
             rightMargin: 7
         }
         spacing: 7
-        height: 42
+        height: 30
 
         Text {
             Layout.fillWidth: true
@@ -448,11 +462,52 @@ Item {
                 id: hoverStatusBar
             }
 
+            TapHandler {
+                onTapped: {
+                    statusList.visible = !statusList.visible;
+                }
+            }
+
             Tooltip64 {
                 parent: parent
                 visible: hoverStatusBar.hovered
                 text: qsTr("Журнал событий")
                 delay: 500
+            }
+        }
+    }
+
+    Rectangle {
+        id: statusList
+        anchors {
+            right: r.right
+            left: r.left
+            bottom: sep1.top
+            top: r.top
+        }
+        color: Dark64.colorBackgroundLighter
+        visible: false
+
+        ListView {
+            anchors.fill: parent
+            anchors.leftMargin: 7
+            anchors.rightMargin: 7
+            spacing: 0
+            clip: true
+
+            model: r.presenter.messages
+
+            delegate: Text {
+                width: ListView.view.width
+                height: 30
+                horizontalAlignment: Text.AlignLeft
+                verticalAlignment: Text.AlignVCenter
+                font.family: Dark64.fontMedium.name
+                font.pointSize: 9
+                font.weight: 500
+                color: Dark64.colorControlLighter
+
+                text: modelData
             }
         }
     }

@@ -73,37 +73,40 @@ bool WSServer::isConnected() const
 
 bool WSServer::addTask(WSServer::TaskMessage task)
 {
+    std::lock_guard<std::mutex> lock(_tasksMutex);
     _tasks.enqueue(std::move(task));
     return true;
 }
 
 bool WSServer::execTasks()
 {
-    if (_tasks.empty() || !_client)
+    TaskMessage task;
     {
-        _lastTask = {};
-        _tasks.clear();
-        return false;
+        std::lock_guard<std::mutex> lock(_tasksMutex);
+        if (_tasks.empty() || !_client)
+        {
+            _lastTask = {};
+            _tasks.clear();
+            return false;
+        }
+        _lastTask = _tasks.dequeue();
+        task = _lastTask;
     }
-
-    _lastTask = _tasks.dequeue();
 
     QVector<QByteArray> msg;
     msg.append(QByteArray());
-    msg.last().append(static_cast<char>(_lastTask._type));
+    msg.last().append(static_cast<char>(task._type));
 
-    for (const auto& item : _lastTask._data)
+    for (const auto& item : task._data)
     {
         msg.append(QByteArray());
         msg.last().append(item);
     }
 
-    emit taskStarted(_lastTask);
+    emit taskStarted(task);
 
     _client->sendBinaryMessage(encode(msg));
-
-    _timer.start(_lastTask._timeTimeoutMs);
-
+    _timer.start(task._timeTimeoutMs);
     return true;
 }
 
@@ -146,7 +149,6 @@ void WSServer::onBinaryMessageReceived(const QByteArray& message)
     _timer.stop();
 
     QWebSocket* client = qobject_cast<QWebSocket*>(sender());
-    // qDebug() << "Binary Message received:" << message;
 
     if (_lastTask._type == TypeMessage::Empty)
     {

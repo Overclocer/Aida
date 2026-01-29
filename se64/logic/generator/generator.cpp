@@ -3,7 +3,9 @@
 #include "excelreader.h"
 #include <QDir>
 #include <QImage>
+#include <QQueue>
 #include <QtConcurrent/QtConcurrent>
+#include <algorithm>
 
 using namespace Aida;
 
@@ -16,18 +18,27 @@ Generator::Generator(QObject* parent) : QObject{parent}
     connect(&_server, &WSServer::tasksEnd, this, &Generator::tasksEnd);
 
     restartServer();
-    _matching.append(Matching());
 }
 
 void Generator::addMessage(const QString& msg)
 {
-    _lastMessage = "[" + QDateTime::currentDateTime().toString("HH:mm:ss") + "]: " + msg;
-    emit lastMessageChanged();
+    {
+        std::lock_guard<std::mutex> lock(_messageMutex);
+        _lastMessage = "[" + QDateTime::currentDateTime().toString("HH:mm:ss") + "]: " + msg;
+    }
+    QMetaObject::invokeMethod(
+        this,
+        [this]() {
+            std::lock_guard<std::mutex> lock(_messageMutex);
+            _message = _lastMessage;
+            emit lastMessageChanged();
+        },
+        Qt::AutoConnection);
 }
 
-QString Generator::getLastMessage() const
+QString Generator::getLastMessage()
 {
-    return _lastMessage;
+    return _message;
 }
 
 bool Generator::getLock() const
@@ -49,6 +60,10 @@ void Generator::setLock(const bool lock, const int prior)
     {
         _lockPrior = prior;
     }
+    if (lock == false)
+    {
+        _lockPrior = 0;
+    }
 }
 
 void Generator::restartServer()
@@ -61,7 +76,7 @@ void Generator::restartServer()
     }
     else
     {
-        addMessage("Сервер WS запущен");
+        addMessage("Сервер запущен");
     }
 }
 
@@ -70,7 +85,7 @@ void Generator::clientConnected()
     addMessage("Плагин подключен");
 
     setLock(true, 10);
-    _server.addTask({._type = WSServer::TypeMessage::RequestPage, ._timeTimeoutMs = 3000});
+    _server.addTask({._type = WSServer::TypeMessage::RequestPage, ._timeTimeoutMs = 10000});
     _server.addTask({._type = WSServer::TypeMessage::RequestNodes, ._timeTimeoutMs = 3000});
     _server.execTasks();
 }
@@ -82,12 +97,19 @@ void Generator::clientDisconnected()
 
 void Generator::taskStarted(const WSServer::TaskMessage& task)
 {
-    qDebug() << "task started";
-
     switch (task._type)
     {
     case WSServer::TypeMessage::RequestPage:
         addMessage("Запрос текущей страницы с плагина...");
+        break;
+    case WSServer::TypeMessage::RequestNodes:
+        addMessage("Запрос списка нод с текушей страницы с плагина...");
+        break;
+    case WSServer::TypeMessage::SendText:
+        addMessage("Отправка текста в плагин ...");
+        break;
+    case WSServer::TypeMessage::SendImg:
+        addMessage("Отправка изображения в плагин ...");
         break;
     default:
         break;
@@ -96,11 +118,9 @@ void Generator::taskStarted(const WSServer::TaskMessage& task)
 
 void Generator::taskFinished(const WSServer::TaskMessageResponse& response)
 {
-    qDebug() << "task finished";
-
     if (response._status == WSServer::TaskMessageResponseStatus::Timeout)
     {
-        addMessage("Задача отменена - таймаут");
+        addMessage("Последняя задача отменена - таймаут");
         return;
     }
 
@@ -114,6 +134,14 @@ void Generator::taskFinished(const WSServer::TaskMessageResponse& response)
         addMessage("Ноды получены");
         handlerRequestNodes(response._data);
         break;
+    case WSServer::TypeMessage::SendText:
+        addMessage("Результат вставки текста получен, обработка...");
+        handlerSendText(response._data);
+        break;
+    case WSServer::TypeMessage::SendImg:
+        addMessage("Результат вставки изображения получен, обработка...");
+        handlerSendImg(response._data);
+        break;
     default:
         break;
     }
@@ -122,7 +150,7 @@ void Generator::taskFinished(const WSServer::TaskMessageResponse& response)
 void Generator::tasksEnd()
 {
     setLock(false, 10);
-    qDebug() << "tasks end";
+    addMessage("Все задачи выполнены");
 }
 
 void Generator::handlerRequestPage(const QVector<QByteArray>& page)
@@ -144,15 +172,30 @@ void Generator::handlerRequestPage(const QVector<QByteArray>& page)
         }
 
         QImage img;
+
         if (!img.loadFromData(page[0], "PNG"))
         {
-            self->addMessage("Не получилось декодировать текущую страницу");
+            QMetaObject::invokeMethod(
+                self,
+                [self]() {
+                    if (!self)
+                    {
+                        return;
+                    }
+                    self->setLock(false, 11);
+                    self->addMessage("Не получилось декодировать текущую страницу");
+                },
+                Qt::QueuedConnection);
             return;
         }
 
         QMetaObject::invokeMethod(
             self,
             [self, img]() {
+                if (!self)
+                {
+                    return;
+                }
                 self->pageReceived(img);
                 self->setLock(false, 11);
                 self->addMessage("Текущая страница загружена");
@@ -171,12 +214,34 @@ void Generator::handlerRequestNodes(const QVector<QByteArray>& nodes)
     emit nodesChanged();
 }
 
+void Generator::handlerSendText(const QVector<QByteArray>& result)
+{
+    if (result.size() != 1)
+    {
+        addMessage("Ошибка получения ответа о вставке текста");
+    }
+    else
+    {
+        addMessage(QString::fromUtf8(result.at(0)));
+    }
+}
+
+void Generator::handlerSendImg(const QVector<QByteArray>& result)
+{
+    if (result.size() != 1)
+    {
+        addMessage("Ошибка получения ответа о вставке изображения");
+    }
+    else
+    {
+        addMessage(QString::fromUtf8(result.at(0)));
+    }
+}
+
 void Generator::resetImage()
 {
-    addMessage("Запрос текущей страницы с плагина...");
-
     setLock(true, 10);
-    _server.addTask({._type = WSServer::TypeMessage::RequestPage, ._timeTimeoutMs = 3000});
+    _server.addTask({._type = WSServer::TypeMessage::RequestPage, ._timeTimeoutMs = 10000});
     _server.execTasks();
 }
 
@@ -311,4 +376,137 @@ QStringList Generator::getColumns()
 QVector<Matching>& Generator::getMatchingRef()
 {
     return _matching;
+}
+
+void Generator::next()
+{
+    _reader->next();
+    generate();
+}
+
+void Generator::back()
+{
+    if (_reader->back())
+    {
+        addMessage("Предыдущие данные загружены...");
+        generate();
+    }
+    else
+    {
+        addMessage("Предыдущих данных нет");
+    }
+}
+
+void Generator::generate()
+{
+    setLock(true, 10);
+
+    auto cn = _reader->getColumnNames();
+    auto cd = _reader->getColumnData();
+    auto matching = _matching;
+
+    addMessage("Генерация начата...");
+
+    QPointer<Generator> self = this;
+
+    QtConcurrent::run([cn, cd, self]() {
+        if (!self)
+        {
+            return;
+        }
+
+        for (const auto& m : self->_matching)
+        {
+            if (std::find(cn.begin(), cn.end(), m._column) != cn.end())
+            {
+                if (cd.contains(m._column.toStdString()))
+                {
+                    if (m._type == Matching::Type::Text)
+                    {
+                        auto l = m._layer;
+                        auto d = cd.at(m._column.toStdString());
+
+                        QVector<QByteArray> payload;
+                        payload.append(QByteArray());
+                        payload[0].append(l.toUtf8());
+                        payload.append(QByteArray());
+                        payload[1].append(QString::fromStdString(d).toUtf8());
+
+                        WSServer::TaskMessage task{._type = WSServer::TypeMessage::SendText, ._timeTimeoutMs = 3000, ._data = payload};
+                        self->_server.addTask(task);
+                    }
+                    else if (m._type == Matching::Type::Image)
+                    {
+                        auto l = m._layer;
+                        auto d = cd.at(m._column.toStdString());
+                        auto a = m._addition;
+
+                        QImage img;
+                        img.load(QString::fromStdString(d));
+
+                        if (img.isNull())
+                        {
+                            auto msg = "Не найдено изображение: " + QString::fromStdString(d);
+                            self->addMessage(msg);
+                        }
+                        else
+                        {
+                            if (img.size().height() > 3999 || img.size().width() > 3999)
+                            {
+                                img = img.scaled(650, 650, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+                            }
+
+                            QByteArray imgBytes;
+                            QBuffer buffer(&imgBytes);
+                            buffer.open(QIODevice::WriteOnly);
+                            img.save(&buffer, "PNG", 65);
+
+                            QVector<QByteArray> payload;
+                            payload.append(QByteArray());
+                            payload[0].append(l.toUtf8());
+                            payload.append(QByteArray());
+                            payload[1].append(imgBytes);
+                            payload.append(QByteArray());
+
+                            if (a.isEmpty())
+                            {
+                                payload[2].append(QString("FILL").toUtf8());
+                            }
+                            else
+                            {
+                                payload[2].append(a.toUtf8());
+                            }
+
+                            WSServer::TaskMessage task{._type = WSServer::TypeMessage::SendImg, ._timeTimeoutMs = 10000, ._data = payload};
+
+                            self->_server.addTask(task);
+                        }
+                    }
+                }
+                else
+                {
+                    auto msg = "Не найдена колонка данных: " + m._column;
+                    self->addMessage(msg);
+                }
+            }
+            else
+            {
+                auto msg = "Не найден заголовок данных: " + m._column;
+                self->addMessage(msg);
+            }
+        }
+    }).then([self]() {
+        QMetaObject::invokeMethod(
+            self,
+            [self]() {
+                if (!self)
+                {
+                    return;
+                }
+
+                self->addMessage("Генерация отправлена...");
+                self->resetImage();
+            },
+            Qt::QueuedConnection);
+    });
 }

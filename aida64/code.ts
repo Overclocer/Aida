@@ -3,6 +3,8 @@ figma.showUI(__html__, { width: 300, height: 200 });
 enum TypeMessage {
     RequestPage = 0x01,
     RequestNodes = 0x02,
+    SendText = 0x03,
+    SendImg = 0x04,
 }
 
 const DELIMITER = 0xFF;
@@ -46,6 +48,45 @@ function stringToUtf8Bytes(str: string): Uint8Array {
         }
     }
     return new Uint8Array(bytes);
+}
+
+function utf8BytesToString(bytes: Uint8Array): string {
+    let out = "";
+    let i = 0;
+
+    while (i < bytes.length) {
+        const b = bytes[i++];
+
+        if (b < 0x80) {
+            out += String.fromCharCode(b);
+        } else if (b < 0xE0) {
+            const b2 = bytes[i++];
+            out += String.fromCharCode(((b & 0x1F) << 6) | (b2 & 0x3F));
+        } else if (b < 0xF0) {
+            const b2 = bytes[i++];
+            const b3 = bytes[i++];
+            out += String.fromCharCode(
+                ((b & 0x0F) << 12) |
+                ((b2 & 0x3F) << 6) |
+                (b3 & 0x3F)
+            );
+        } else {
+            const b2 = bytes[i++];
+            const b3 = bytes[i++];
+            const b4 = bytes[i++];
+            let code =
+                ((b & 0x07) << 18) |
+                ((b2 & 0x3F) << 12) |
+                ((b3 & 0x3F) << 6) |
+                (b4 & 0x3F);
+            code -= 0x10000;
+            out += String.fromCharCode(
+                0xD800 + (code >> 10),
+                0xDC00 + (code & 0x3FF)
+            );
+        }
+    }
+    return out;
 }
 
 /* Функции для кодирования и декодирования сообщений с использованием экранирования */
@@ -100,11 +141,12 @@ function decode(bytes: Uint8Array): Uint8Array[] {
 
 /* Обработчик запроса страницы */
 async function requestPageHandler() {
-    const pngBytes = await figma.currentPage.exportAsync({
+    await new Promise(resolve => setTimeout(resolve, 500));
+    const bytes = await figma.currentPage.exportAsync({
         format: "PNG",
         constraint: { type: "SCALE", value: 1 },
     });
-    const encoded = encode([pngBytes]);
+    const encoded = encode([bytes]);
     // Отправляем бинарный PNG в UI
     figma.ui.postMessage({ type: "requestPage", png: encoded });
 }
@@ -122,6 +164,119 @@ function getAllNodeNames() {
     figma.ui.postMessage({ type: "requestNodes", nodes: encoded });
 }
 
+async function setText(decoded: Uint8Array[]) {
+    var result = "";
+    if (decoded.length < 3) {
+        result = "Недостаточно данных для установки текста";
+        console.error(result);
+    }
+    else {
+        const nodeName = utf8BytesToString(decoded[1]);
+        const text = utf8BytesToString(decoded[2]);
+
+        console.log(nodeName, text);
+
+        const nodes = figma.currentPage.findAll(
+            n => n.type === "TEXT" && n.name === nodeName
+        ) as TextNode[];
+
+        if (!nodes.length) {
+            result = "Не найдены текстовые ноды с именем: " + nodeName;
+            console.error(result);
+        }
+        else {
+            for (const node of nodes) {
+                // если mixed fonts — берём первый сегмент
+                if (node.fontName === figma.mixed) {
+                    const len = node.characters.length;
+                    const font = node.getRangeFontName(0, Math.max(1, len)) as FontName;
+                    await figma.loadFontAsync(font);
+                } else {
+                    await figma.loadFontAsync(node.fontName as FontName);
+                }
+
+                node.characters = text;
+            }
+            result = `Установлен текст "${text}" в "${nodeName}"`;
+            console.log(result);
+        }
+    }
+
+    const encoded = encode([stringToUtf8Bytes(result)]);
+    figma.ui.postMessage({ type: "sendText", result: encoded });
+}
+
+async function setImage(decoded: Uint8Array[]) {
+    let result = "";
+
+    if (decoded.length < 3) {
+        result = "Недостаточно данных для вставки изображения";
+        console.error(result);
+        const encodedError = encode([stringToUtf8Bytes(result)]);
+        figma.ui.postMessage({ type: "sendImg", result: encodedError });
+        return;
+    }
+
+    const nodeName = utf8BytesToString(decoded[1]);
+    const imgBytes = decoded[2];  // PNG как Uint8Array
+    const mode = decoded.length >= 4 ? utf8BytesToString(decoded[3]).toUpperCase() : "FILL";
+
+    // Найти только RECTANGLE по имени
+    const nodes = figma.currentPage.findAll(
+        n => n.type === "RECTANGLE" && n.name === nodeName
+    ) as RectangleNode[];
+
+    if (!nodes.length) {
+        result = "Не найдены прямоугольники с именем: " + nodeName;
+        console.error(result);
+    } else {
+        const image = figma.createImage(imgBytes);
+
+        for (const node of nodes) {
+            // создаём новый объект ImagePaint сразу с нужным scaleMode
+            let fill: ImagePaint;
+            switch (mode) {
+                case "FIT":
+                    fill = {
+                        type: "IMAGE",
+                        imageHash: image.hash,
+                        scaleMode: "FIT"
+                    };
+                    break;
+                case "CROP":
+                    fill = {
+                        type: "IMAGE",
+                        imageHash: image.hash,
+                        scaleMode: "CROP"
+                    };
+                    break;
+                case "TILL":
+                    fill = {
+                        type: "IMAGE",
+                        imageHash: image.hash,
+                        scaleMode: "TILE"
+                    };
+                    break;
+                default:
+                    fill = {
+                        type: "IMAGE",
+                        imageHash: image.hash,
+                        scaleMode: "FILL"
+                    };
+            }
+
+            node.fills = [fill];
+        }
+
+        result = `Изображение вставлено в "${nodeName}" с режимом ${mode}`;
+        console.log(result);
+    }
+
+    const encoded = encode([stringToUtf8Bytes(result)]);
+    figma.ui.postMessage({ type: "sendImg", result: encoded });
+}
+
+
 /* Обработчик сообщений от UI */
 figma.ui.onmessage = (msg) => {
     if (msg.type === "wsMessage") {
@@ -138,7 +293,7 @@ figma.ui.onmessage = (msg) => {
         if (decodedMessages.length < 1) {
             return;
         }
-        const typeByte = msg.bytes[0];
+        const typeByte = decodedMessages[0][0];
         console.log("Received message of type:", typeByte);
 
         switch (typeByte) {
@@ -147,6 +302,12 @@ figma.ui.onmessage = (msg) => {
                 break;
             case TypeMessage.RequestNodes:
                 getAllNodeNames();
+                break;
+            case TypeMessage.SendText:
+                setText(decodedMessages);
+                break;
+            case TypeMessage.SendImg:
+                setImage(decodedMessages);
                 break;
             default:
                 console.log("Неизвестный тип сообщения:", typeByte);

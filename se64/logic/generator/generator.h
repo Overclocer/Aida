@@ -6,6 +6,7 @@
 #include "ireader.h"
 #include "matching.h"
 #include "wsserver.h"
+#include <mutex>
 
 namespace Aida
 {
@@ -25,7 +26,7 @@ class Generator : public QObject
     /*!
      * @brief Получить последнее сообщение из журнала событий
      */
-    QString getLastMessage() const;
+    QString getLastMessage();
     /*!
      * @brief Получить статус блокировки UI
      */
@@ -54,6 +55,8 @@ class Generator : public QObject
 
     void handlerRequestPage(const QVector<QByteArray>& page);
     void handlerRequestNodes(const QVector<QByteArray>& nodes);
+    void handlerSendText(const QVector<QByteArray>& result);
+    void handlerSendImg(const QVector<QByteArray>& result);
 
     void resetImage();
 
@@ -93,10 +96,18 @@ class Generator : public QObject
      * @brief Получить ссылку на соотнесения
      */
     QVector<Matching>& getMatchingRef();
+    /// _________________Generate_________________ ///
+    void next();
+    void back();
 
   private:
+    /// _________________Generate_________________ ///
+    void generate();
+
     WSServer _server;
     QString _lastMessage;
+    QString _message;
+    std::mutex _messageMutex;
     std::unique_ptr<IReader> _reader;
     QVector<Matching> _matching;
     QStringList _nodes;
