@@ -18,6 +18,18 @@ Generator::Generator(QObject* parent) : QObject{parent}
     connect(&_server, &WSServer::tasksEnd, this, &Generator::tasksEnd);
 
     restartServer();
+
+    // Путь к папке запуска приложения
+    QString appDir = QCoreApplication::applicationDirPath();
+
+    // Папка "img"
+    QDir dir(appDir + "/img");
+    if (!dir.exists())
+    {
+        dir.mkpath(".");
+    }
+
+    _pathToSave = dir.path();
 }
 
 void Generator::addMessage(const QString& msg)
@@ -189,32 +201,6 @@ void Generator::handlerRequestPage(const QVector<QByteArray>& page)
             return;
         }
 
-        {
-            // Путь к папке запуска приложения
-            QString appDir = QCoreApplication::applicationDirPath();
-
-            // Папка "img"
-            QDir dir(appDir + "/img");
-            if (!dir.exists())
-            {
-                dir.mkpath(".");
-            }
-
-            // Формируем имя файла по текущей дате
-            QString timestamp = QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss");
-            QString filePath = dir.filePath(timestamp + ".png");
-
-            // Сохраняем изображение
-            if (!img.save(filePath, "PNG"))
-            {
-                qWarning() << "Не удалось сохранить изображение в" << filePath;
-            }
-            else
-            {
-                qDebug() << "Изображение сохранено в" << filePath;
-            }
-        }
-
         QMetaObject::invokeMethod(
             self,
             [self, img]() {
@@ -223,6 +209,7 @@ void Generator::handlerRequestPage(const QVector<QByteArray>& page)
                     return;
                 }
                 self->pageReceived(img);
+                self->_lastImage = img;
                 self->setLock(false, 11);
                 self->addMessage("Текущая страница загружена");
             },
@@ -412,7 +399,26 @@ QString Generator::getPathToSave() const
 void Generator::setPathToSave(const QString& path)
 {
     _pathToSave = path;
-    emit pathToSaveChanged();
+}
+
+QString Generator::getTypeToSave() const
+{
+    return _typeToSave;
+}
+
+void Generator::setTypeToSave(const QString& path)
+{
+    _typeToSave = path;
+}
+
+Generator::TypeFileNameToSave Generator::getTypeFileNameToSave() const
+{
+    return _typeFileNameToSave;
+}
+
+void Generator::setTypeFileNameToSave(const Generator::TypeFileNameToSave& type)
+{
+    _typeFileNameToSave = type;
 }
 
 void Generator::next()
@@ -443,6 +449,50 @@ void Generator::back()
 
 void Generator::save()
 {
+    setLock(true, 11);
+
+    QPointer<Generator> self = this;
+
+    auto pathToSave = _pathToSave;
+    auto typeToSave = _typeToSave;
+    auto typeFileNameToSave = _typeFileNameToSave;
+
+    QtConcurrent::run([self, pathToSave, typeToSave, typeFileNameToSave, i = _lastImage]() {
+        if (!self)
+        {
+            return;
+        }
+
+        if (typeFileNameToSave == Generator::TypeFileNameToSave::DataTime)
+        {
+            QString timestamp = QDateTime::currentDateTime().toString("yyyyMMdd_HHmmss");
+            QString filePath = pathToSave + "/" + timestamp + typeToSave;
+            QString format = typeToSave;
+            format.remove('.');
+            format = format.toUpper();
+
+            if (!i.save(filePath, format.toUtf8().constData()))
+            {
+                qWarning() << "Не удалось сохранить изображение в" << filePath;
+            }
+            else
+            {
+                qDebug() << "Изображение сохранено в" << filePath;
+            }
+        }
+
+        QMetaObject::invokeMethod(
+            self,
+            [self]() {
+                if (!self)
+                {
+                    return;
+                }
+                self->setLock(false, 11);
+                self->addMessage("Сохранено");
+            },
+            Qt::QueuedConnection);
+    });
 }
 
 void Generator::generate()

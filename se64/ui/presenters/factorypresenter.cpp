@@ -21,3 +21,8 @@ const MatchingMainPresenter* FactoryPresenter::createMatchingMainPresenter(QObje
 {
     return new MatchingMainPresenter(Storage::instance()->getGenerator(), qmlParent);
 }
+
+const SaveFormatMainPresenter* FactoryPresenter::createSaveFormatMainPresenter(QObject* qmlParent)
+{
+    return new SaveFormatMainPresenter(Storage::instance()->getGenerator(), qmlParent);
+}

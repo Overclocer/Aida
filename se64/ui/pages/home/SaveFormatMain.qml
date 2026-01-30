@@ -5,7 +5,7 @@ import QtQuick.Dialogs
 
 Rectangle {
     id: r
-    property SourceDataMainPresenter presenter: FactoryPresenter.createSourceDataMainPresenter(this)
+    property SaveFormatMainPresenter presenter: FactoryPresenter.createSaveFormatMainPresenter(this)
 
     property real dragStartX: 0
     property real dragStartY: 0
@@ -38,14 +38,12 @@ Rectangle {
         offset.y: 0
     }
 
-    FileDialog {
-        id: fileDialog
-        title: "Выберите файл"
-        nameFilters: ["Excel file (*.xlsx)"]
-        fileMode: FileDialog.OpenFile
+    FolderDialog {
+        id: folderDialog
+        title: "Выберите папку для сохранения"
 
         onAccepted: {
-            r.presenter.openFile(selectedFile);
+            r.presenter.setCurrentFolderPath(folderDialog.selectedFolder);
         }
     }
 
@@ -141,9 +139,9 @@ Rectangle {
             left: parent.left
             bottom: parent.bottom
             topMargin: 10
+            bottomMargin: 15
             leftMargin: 15
             rightMargin: 15
-            bottomMargin: 15
         }
 
         InputBlock64 {
@@ -166,7 +164,7 @@ Rectangle {
                 text: "Выбрать папку"
 
                 onClicked: {
-                    fileDialog.open();
+                    folderDialog.open();
                 }
             }
         }
@@ -180,8 +178,8 @@ Rectangle {
             TextFrame64 {
                 Layout.preferredWidth: 200
                 Layout.preferredHeight: 30
-                textColor: r.presenter.fileName === "" ? Dark64.colorControlBase : Dark64.colorControlLighter
-                text: r.presenter.fileName === "" ? "test.xlsx" : r.presenter.fileName
+                textColor: Dark64.colorControlLighter
+                text: r.presenter.currentFolderName
             }
         }
 
@@ -189,20 +187,56 @@ Rectangle {
             title: "Формат генерации:"
             Layout.fillWidth: true
             Layout.preferredHeight: 30
-            description: "Формат изображений для результата генерации"
+            description: "Формат изображений для результата генерации (например: .PNG/.JPEG)"
 
             ComboBox64 {
                 Layout.preferredWidth: 200
                 Layout.preferredHeight: 30
-                currentIndex: -1
 
-                textColor: currentIndex === -1 ? Dark64.colorControlBase : Dark64.colorControlLighter
-                displayText: currentIndex === -1 ? "Sheet1" : currentText
-                model: r.presenter.sources
+                textColor: Dark64.colorControlLighter
+                model: r.presenter.typesSaveFormat
 
                 onCurrentTextChanged: {
-                    r.presenter.setSource(currentText);
+                    r.presenter.setTypeFormat(currentText);
                 }
+            }
+        }
+
+        InputBlock64 {
+            title: "Тип имен:"
+            Layout.fillWidth: true
+            Layout.preferredHeight: 30
+            description: "Выбор типа создаваемых имен для сохранения файлов (например: дата/колонка из данных)"
+
+            ComboBox64 {
+                id: typesFormatFileName
+                Layout.preferredWidth: 200
+                Layout.preferredHeight: 30
+
+                textColor: Dark64.colorControlLighter
+                model: r.presenter.typesFormatFileName
+
+                onCurrentIndexChanged: {
+                    r.presenter.setTypeFormatFileName(currentIndex);
+                }
+            }
+        }
+
+        InputBlock64 {
+            title: "Колонка данных:"
+            Layout.fillWidth: true
+            Layout.preferredHeight: 30
+            description: "Название колонки из исходных данных, данные которые используются для имени файла"
+            visible: typesFormatFileName.currentIndex === 1
+
+            ComboBox64 {
+                Layout.preferredWidth: 200
+                Layout.preferredHeight: 30
+
+                textColor: Dark64.colorControlLighter
+                model: r.presenter.columnsData
+
+                onCurrentTextChanged: {}
             }
         }
     }

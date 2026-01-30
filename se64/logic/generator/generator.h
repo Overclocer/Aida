@@ -8,6 +8,8 @@
 #include "wsserver.h"
 #include <mutex>
 
+#include <QImage>
+
 namespace Aida
 {
 /*!
@@ -16,7 +18,13 @@ namespace Aida
 class Generator : public QObject
 {
     Q_OBJECT
-  public:  
+  public:
+    enum TypeFileNameToSave
+    {
+        DataTime = 0x01,
+        ColumnData = 0x02,
+    };
+
     explicit Generator(QObject* parent = nullptr);
 
     void addMessage(const QString& msg);
@@ -61,6 +69,12 @@ class Generator : public QObject
     QString getPathToSave() const;
     void setPathToSave(const QString& path);
 
+    QString getTypeToSave() const;
+    void setTypeToSave(const QString& type);
+
+    TypeFileNameToSave getTypeFileNameToSave() const;
+    void setTypeFileNameToSave(const TypeFileNameToSave& type);
+
   private:
     void generate();
 
@@ -75,6 +89,10 @@ class Generator : public QObject
     QVector<Matching> _matching;
 
     QString _pathToSave;
+    QString _typeToSave{".png"};
+    TypeFileNameToSave _typeFileNameToSave{TypeFileNameToSave::DataTime};
+
+    QImage _lastImage;
 
     bool _lock = false;
     int _lockPrior = 0;
@@ -87,7 +105,6 @@ class Generator : public QObject
     void lockChanged();
     void pageReceived(const QImage& page);
     void nodesChanged();
-    void pathToSaveChanged();
 };
 } // namespace Aida
 #endif // GENERATOR_H

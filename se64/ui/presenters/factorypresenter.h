@@ -6,6 +6,7 @@
 
 #include "homemainpresenter.h"
 #include "matchingmainpresenter.h"
+#include "saveformatmainpresenter.h"
 #include "sourcedatamainpresenter.h"
 
 namespace Aida
@@ -23,6 +24,7 @@ class FactoryPresenter : public QObject
     Q_INVOKABLE static const HomeMainPresenter* createHomeMainPresenter(QObject* qmlParent);
     Q_INVOKABLE static const SourceDataMainPresenter* createSourceDataMainPresenter(QObject* qmlParent);
     Q_INVOKABLE static const MatchingMainPresenter* createMatchingMainPresenter(QObject* qmlParent);
+    Q_INVOKABLE static const SaveFormatMainPresenter* createSaveFormatMainPresenter(QObject* qmlParent);
   signals:
 };
 } // namespace Aida

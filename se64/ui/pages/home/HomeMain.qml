@@ -342,6 +342,10 @@ Item {
                     text: qsTr("Сохранить")
                     delay: 500
                 }
+
+                onClicked: {
+                    r.presenter.save();
+                }
             }
 
             Button64 {
