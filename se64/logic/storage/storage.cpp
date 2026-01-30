@@ -24,9 +24,9 @@ void Storage::deleteInstance()
     instance_ptr = nullptr;
 }
 
-Generator& Storage::getGenerator()
+PluginServer& Storage::getPluginServer()
 {
-    return _generator;
+    return _pluginServer;
 }
 
 ImageProvider* Storage::getImageProvider()

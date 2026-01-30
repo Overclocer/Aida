@@ -15,6 +15,8 @@ find_package(Qt6 REQUIRED COMPONENTS Quick)
 find_package(Qt6 REQUIRED COMPONENTS Core)
 find_package(Qt6 REQUIRED COMPONENTS WebSockets)
 find_package(Qt6 REQUIRED COMPONENTS Concurrent)
+find_package(Qt6 REQUIRED COMPONENTS Core)
+find_package(Qt6 REQUIRED COMPONENTS Core)
 
 qt_standard_project_setup(REQUIRES 6.8)
 
@@ -43,25 +45,27 @@ qt_add_qml_module(appse64
         QML_FILES ui/components/Tooltip64.qml
         QML_FILES ui/components/Popup64.qml
         QML_FILES ui/pages/home/HomeMain.qml
-        SOURCES logic/ws/wsserver.h logic/ws/wsserver.cpp
-        SOURCES logic/generator/generator.h logic/generator/generator.cpp
+        SOURCES
+        SOURCES
         SOURCES ui/presenters/factorypresenter.h ui/presenters/factorypresenter.cpp
         SOURCES ui/presenters/home/homemainpresenter.h ui/presenters/home/homemainpresenter.cpp
-        QML_FILES ui/pages/home/SourceDataMain.qml
-        QML_FILES ui/pages/home/MatchingMain.qml
-        QML_FILES ui/pages/home/SaveFormatMain.qml
-        QML_FILES ui/pages/home/CurrentDataMain.qml
+        QML_FILES
+        QML_FILES
+        QML_FILES
+        QML_FILES
         SOURCES
-        SOURCES ui/presenters/home/sourcedatamainpresenter.h ui/presenters/home/sourcedatamainpresenter.cpp
-        SOURCES logic/reader/ireader.h logic/reader/ireader.cpp
-        SOURCES logic/reader/excelreader.h logic/reader/excelreader.cpp
+        SOURCES
+        SOURCES
+        SOURCES
         QML_FILES ui/components/TextFrame64.qml
-        SOURCES ui/presenters/home/matchingmainpresenter.h ui/presenters/home/matchingmainpresenter.cpp
-        SOURCES ui/listmodels/matchinglistmodel.h ui/listmodels/matchinglistmodel.cpp
-        SOURCES logic/generator/matching.h
+        SOURCES
+        SOURCES
+        SOURCES
         SOURCES logic/generator/imageprovider.h
         QML_FILES ui/pages/settings/SettingsMain.qml
-        SOURCES ui/presenters/home/saveformatmainpresenter.h ui/presenters/home/saveformatmainpresenter.cpp
+        SOURCES
+        SOURCES
+        SOURCES logic/figma/pluginserver.h logic/figma/pluginserver.cpp
 )
 
 set(QT_ENABLE_QMLCACHEGEN $<NOT:$<CONFIG:Debug>>)
@@ -83,6 +87,8 @@ target_link_libraries(appse64
     PRIVATE Qt6::Quick OpenXLSX::OpenXLSX
 )
 target_link_libraries(appse64 PRIVATE Qt6::Core Qt6::WebSockets Qt6::Concurrent)
+target_link_libraries(appse64 PRIVATE Qt6::Core)
+target_link_libraries(appse64 PRIVATE Qt6::Core)
 
 target_include_directories(appse64 PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/logic"
@@ -90,6 +96,7 @@ target_include_directories(appse64 PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/logic/generator"
     "${CMAKE_CURRENT_SOURCE_DIR}/logic/storage"
     "${CMAKE_CURRENT_SOURCE_DIR}/logic/reader"
+    "${CMAKE_CURRENT_SOURCE_DIR}/logic/figma"
     "${CMAKE_CURRENT_SOURCE_DIR}/ui/presenters"
     "${CMAKE_CURRENT_SOURCE_DIR}/ui/presenters/home"
     "${CMAKE_CURRENT_SOURCE_DIR}/ui/listmodels"

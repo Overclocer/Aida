@@ -2,62 +2,44 @@
 
 using namespace Aida;
 
-HomeMainPresenter::HomeMainPresenter(Generator& generator, ImageProvider* imgProvider, QObject* parent) : _generator(generator), _imgProvider(imgProvider), QObject{parent}
+HomeMainPresenter::HomeMainPresenter(PluginServer& pluginServer, ImageProvider* imgProvider, QObject* parent)
+    : _pluginServer(pluginServer), _imgProvider(imgProvider), QObject{parent}
 {
-    connect(&_generator, &Generator::lastMessageChanged, this, &HomeMainPresenter::lastMessageChanged);
-    connect(&_generator, &Generator::lastMessageChanged, this, &HomeMainPresenter::lastMessageUpdated);
-
-    connect(&_generator, &Generator::lockChanged, this, &HomeMainPresenter::lockChanged);
-
-    connect(&_generator, &Generator::pageReceived, this, &HomeMainPresenter::pageReceived);
 }
 
-QString HomeMainPresenter::getLastMessage()
+void HomeMainPresenter::openServer()
 {
-    return _generator.getLastMessage();
-}
-QStringList HomeMainPresenter::getMessages()
-{
-    return _messages;
-}
-
-void HomeMainPresenter::lastMessageUpdated()
-{
-    _messages.append(_generator.getLastMessage());
+    auto result = _pluginServer.open();
+    if (result.has_value())
+    {
+        ;
+    }
+    else
+    {
+        ;
+    }
 }
 
 void HomeMainPresenter::restartServer()
 {
-    _generator.restartServer();
-}
-
-void HomeMainPresenter::resetImage()
-{
-    _generator.resetImage();
-}
-
-bool HomeMainPresenter::getLock()
-{
-    return _generator.getLock();
-}
-
-void HomeMainPresenter::next()
-{
-    _generator.next();
-}
-
-void HomeMainPresenter::back()
-{
-    _generator.back();
 }
 
 void HomeMainPresenter::save()
 {
-    _generator.save();
 }
 
-void HomeMainPresenter::pageReceived(const QImage& image)
+void HomeMainPresenter::back()
 {
-    _imgProvider->setImage(image);
-    emit pageChanged();
+}
+
+void HomeMainPresenter::regenerate()
+{
+}
+
+void HomeMainPresenter::next()
+{
+}
+
+void HomeMainPresenter::autoGenerate()
+{
 }

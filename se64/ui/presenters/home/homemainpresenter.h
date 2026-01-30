@@ -4,8 +4,8 @@
 #include <QObject>
 #include <QQmlEngine>
 
-#include "generator.h"
 #include "imageprovider.h"
+#include "pluginserver.h"
 
 namespace Aida
 {
@@ -15,36 +15,20 @@ class HomeMainPresenter : public QObject
     QML_ELEMENT
     QML_UNCREATABLE("Use PresentersFactory.")
 
-    Q_PROPERTY(QString lastMessage READ getLastMessage NOTIFY lastMessageChanged)
-    Q_PROPERTY(QStringList messages READ getMessages NOTIFY lastMessageChanged)
-    Q_PROPERTY(bool lock READ getLock NOTIFY lockChanged)
-
   public:
-    explicit HomeMainPresenter(Generator& generator, ImageProvider* imgProvider, QObject* parent = nullptr);
+    explicit HomeMainPresenter(PluginServer& pluginServer, ImageProvider* imgProvider, QObject* parent = nullptr);
 
-    Q_INVOKABLE QString getLastMessage();
-    Q_INVOKABLE QStringList getMessages();
-
+    Q_INVOKABLE void openServer();
     Q_INVOKABLE void restartServer();
-    Q_INVOKABLE void resetImage();
-    Q_INVOKABLE bool getLock();
-
-    Q_INVOKABLE void next();
-    Q_INVOKABLE void back();
-
     Q_INVOKABLE void save();
+    Q_INVOKABLE void back();
+    Q_INVOKABLE void regenerate();
+    Q_INVOKABLE void next();
+    Q_INVOKABLE void autoGenerate();
 
   private:
-    Generator& _generator;
+    PluginServer& _pluginServer;
     ImageProvider* _imgProvider;
-    QStringList _messages;
-  private slots:
-    void lastMessageUpdated();
-    void pageReceived(const QImage& image);
-  signals:
-    void lastMessageChanged();
-    void lockChanged();
-    void pageChanged();
 };
 } // namespace Aida
 

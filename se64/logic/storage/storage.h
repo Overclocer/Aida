@@ -1,8 +1,8 @@
 #ifndef STORAGE_H
 #define STORAGE_H
 
-#include "generator.h"
 #include "imageprovider.h"
+#include "pluginserver.h"
 
 namespace Aida
 {
@@ -12,7 +12,7 @@ class Storage
     static Storage* instance();
     static void deleteInstance();
 
-    Generator& getGenerator();
+    PluginServer& getPluginServer();
     ImageProvider* getImageProvider();
 
   private:
@@ -20,7 +20,7 @@ class Storage
 
     static Storage* instance_ptr;
 
-    Generator _generator;
+    PluginServer _pluginServer;
     ImageProvider* _imageProvider;
 };
 } // namespace Figma

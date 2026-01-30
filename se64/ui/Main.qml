@@ -11,8 +11,8 @@ import QtQuick.Effects
 Window {
     id: r
 
-    minimumWidth: 1280
-    minimumHeight: 720
+    width: 1280
+    height: 720
 
     color: "transparent"
     flags: Qt.FramelessWindowHint | Qt.Window
@@ -26,7 +26,7 @@ Window {
 
         namePage: "главная"
 
-        Item {
+        Rectangle {
             id: menuWrap
 
             anchors {
@@ -36,6 +36,8 @@ Window {
             }
 
             width: 42
+            color: Dark64.colorBackgroundBase
+            bottomLeftRadius: 10
 
             ColumnLayout {
                 id: menu
@@ -72,54 +74,6 @@ Window {
                     }
                 }
 
-                // Button64 {
-                //     readonly property int index: 1
-
-                //     Layout.fillWidth: true
-                //     Layout.preferredHeight: width
-                //     icon.source: "qrc:/icons/icon/gallery.svg"
-                //     padding: 1
-                //     backgroundRadius: 4
-                //     backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
-                //     icon.color: index === parent.activeIndex ? Dark64.colorControlLighter : Dark64.colorControlBase
-
-                //     onClicked: {
-                //         parent.activeIndex = index;
-                //         root.namePage = "галерея";
-                //     }
-
-                //     Tooltip64 {
-                //         parent: parent
-                //         visible: parent.hovered
-                //         text: qsTr("Галерея генерации")
-                //         delay: 500
-                //     }
-                // }
-
-                // Button64 {
-                //     readonly property int index: 2
-
-                //     Layout.fillWidth: true
-                //     Layout.preferredHeight: width
-                //     icon.source: "qrc:/icons/icon/template.svg"
-                //     padding: 1
-                //     backgroundRadius: 4
-                //     backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
-                //     icon.color: index === parent.activeIndex ? Dark64.colorControlLighter : Dark64.colorControlBase
-
-                //     onClicked: {
-                //         parent.activeIndex = index;
-                //         root.namePage = "шаблоны";
-                //     }
-
-                //     Tooltip64 {
-                //         parent: parent
-                //         visible: parent.hovered
-                //         text: qsTr("Шаблоны генерации")
-                //         delay: 500
-                //     }
-                // }
-
                 Item {
                     Layout.fillWidth: true
                     Layout.fillHeight: true
@@ -148,30 +102,6 @@ Window {
                         delay: 500
                     }
                 }
-
-                // Button64 {
-                //     readonly property int index: 4
-
-                //     Layout.fillWidth: true
-                //     Layout.preferredHeight: width
-                //     icon.source: "qrc:/icons/icon/help.svg"
-                //     padding: 1
-                //     backgroundRadius: 4
-                //     backgroundColor: hovered ? Dark64.colorControlDarker : "transparent"
-                //     icon.color: index === parent.activeIndex ? Dark64.colorControlLighter : Dark64.colorControlBase
-
-                //     onClicked: {
-                //         parent.activeIndex = index;
-                //         root.namePage = "помощь";
-                //     }
-
-                //     Tooltip64 {
-                //         parent: parent
-                //         visible: parent.hovered
-                //         text: qsTr("Помощь")
-                //         delay: 500
-                //     }
-                // }
             }
         }
 
