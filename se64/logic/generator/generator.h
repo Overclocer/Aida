@@ -47,9 +47,10 @@ class Generator : public QObject
     void handlerSendImg(const QVector<QByteArray>& result);
 
     void resetImage();
-    void next();
+    bool next();
     void back();
     void save();
+    void startAutoGenerate();
 
     QStringList getNodes();
 
@@ -96,6 +97,7 @@ class Generator : public QObject
 
     bool _lock = false;
     int _lockPrior = 0;
+    bool _isAutoGenerate = false;
   signals:
     void lastMessageChanged();
     void fileChanged();

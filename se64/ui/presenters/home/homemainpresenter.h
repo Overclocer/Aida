@@ -34,6 +34,8 @@ class HomeMainPresenter : public QObject
 
     Q_INVOKABLE void save();
 
+    Q_INVOKABLE void startAutoGenerate();
+
   private:
     Generator& _generator;
     ImageProvider* _imgProvider;

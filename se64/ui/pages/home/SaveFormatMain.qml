@@ -20,7 +20,7 @@ Rectangle {
     z: 1
     focus: true
     onActiveFocusChanged: {
-        z = activeFocus ? 2 : 1;
+        z = activeFocus ? 2 : 1
     }
 
     height: headerWrap.height + content.implicitHeight + headerWrap.anchors.margins * 2 + content.anchors.topMargin + content.anchors.bottomMargin + border.width
@@ -43,7 +43,7 @@ Rectangle {
         title: "Выберите папку для сохранения"
 
         onAccepted: {
-            r.presenter.setCurrentFolderPath(folderDialog.selectedFolder);
+            r.presenter.setCurrentFolderPath(folderDialog.selectedFolder)
         }
     }
 
@@ -53,23 +53,23 @@ Rectangle {
         drag.target: r
 
         onPressed: function (mouse) {
-            r.dragStartX = mouse.x;
-            r.dragStartY = mouse.y;
-            r.focus = true;
+            r.dragStartX = mouse.x
+            r.dragStartY = mouse.y
+            r.focus = true
         }
 
         onReleased: function (mouse) {}
 
         onPositionChanged: function (mouse) {
-            var newX = r.x + mouse.x - r.dragStartX;
-            var newY = r.y + mouse.y - r.dragStartY;
+            var newX = r.x + mouse.x - r.dragStartX
+            var newY = r.y + mouse.y - r.dragStartY
 
             // Ограничиваем перемещение внутри родителя r
-            newX = Math.max(0, Math.min(newX, r.widthParent - r.width));
-            newY = Math.max(0, Math.min(newY, r.heightParent - r.height));
+            newX = Math.max(0, Math.min(newX, r.widthParent - r.width))
+            newY = Math.max(0, Math.min(newY, r.heightParent - r.height))
 
-            r.x = newX;
-            r.y = newY;
+            r.x = newX
+            r.y = newY
         }
     }
 
@@ -122,7 +122,7 @@ Rectangle {
                 }
 
                 onClicked: {
-                    r.visible = false;
+                    r.visible = false
                 }
             }
         }
@@ -164,7 +164,7 @@ Rectangle {
                 text: "Выбрать папку"
 
                 onClicked: {
-                    folderDialog.open();
+                    folderDialog.open()
                 }
             }
         }
@@ -197,47 +197,47 @@ Rectangle {
                 model: r.presenter.typesSaveFormat
 
                 onCurrentTextChanged: {
-                    r.presenter.setTypeFormat(currentText);
+                    r.presenter.setTypeFormat(currentText)
                 }
             }
         }
 
-        InputBlock64 {
-            title: "Тип имен:"
-            Layout.fillWidth: true
-            Layout.preferredHeight: 30
-            description: "Выбор типа создаваемых имен для сохранения файлов (например: дата/колонка из данных)"
+        // InputBlock64 {
+        //     title: "Тип имен:"
+        //     Layout.fillWidth: true
+        //     Layout.preferredHeight: 30
+        //     description: "Выбор типа создаваемых имен для сохранения файлов (например: дата/колонка из данных)"
 
-            ComboBox64 {
-                id: typesFormatFileName
-                Layout.preferredWidth: 200
-                Layout.preferredHeight: 30
+        //     ComboBox64 {
+        //         id: typesFormatFileName
+        //         Layout.preferredWidth: 200
+        //         Layout.preferredHeight: 30
 
-                textColor: Dark64.colorControlLighter
-                model: r.presenter.typesFormatFileName
+        //         textColor: Dark64.colorControlLighter
+        //         model: r.presenter.typesFormatFileName
 
-                onCurrentIndexChanged: {
-                    r.presenter.setTypeFormatFileName(currentIndex);
-                }
-            }
-        }
+        //         onCurrentIndexChanged: {
+        //             r.presenter.setTypeFormatFileName(currentIndex);
+        //         }
+        //     }
+        // }
 
-        InputBlock64 {
-            title: "Колонка данных:"
-            Layout.fillWidth: true
-            Layout.preferredHeight: 30
-            description: "Название колонки из исходных данных, данные которые используются для имени файла"
-            visible: typesFormatFileName.currentIndex === 1
+        // InputBlock64 {
+        //     title: "Колонка данных:"
+        //     Layout.fillWidth: true
+        //     Layout.preferredHeight: 30
+        //     description: "Название колонки из исходных данных, данные которые используются для имени файла"
+        //     visible: typesFormatFileName.currentIndex === 1
 
-            ComboBox64 {
-                Layout.preferredWidth: 200
-                Layout.preferredHeight: 30
+        //     ComboBox64 {
+        //         Layout.preferredWidth: 200
+        //         Layout.preferredHeight: 30
 
-                textColor: Dark64.colorControlLighter
-                model: r.presenter.columnsData
+        //         textColor: Dark64.colorControlLighter
+        //         model: r.presenter.columnsData
 
-                onCurrentTextChanged: {}
-            }
-        }
+        //         onCurrentTextChanged: {}
+        //     }
+        // }
     }
 }

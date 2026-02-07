@@ -56,6 +56,11 @@ void HomeMainPresenter::save()
     _generator.save();
 }
 
+void HomeMainPresenter::startAutoGenerate()
+{
+    _generator.startAutoGenerate();
+}
+
 void HomeMainPresenter::pageReceived(const QImage& image)
 {
     _imgProvider->setImage(image);

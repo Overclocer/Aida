@@ -11,9 +11,9 @@ Item {
 
     Connections {
         function onPageChanged() {
-            img.source = "";
-            img.source = "image://aida/" + r.count + "image.png";
-            r.count = r.count + 1;
+            img.source = ""
+            img.source = "image://aida/" + r.count + "image.png"
+            r.count = r.count + 1
         }
 
         target: r.presenter
@@ -34,7 +34,9 @@ Item {
         MouseArea {
             anchors.fill: parent
             propagateComposedEvents: false
-            onClicked: {}
+            onClicked: {
+
+            }
         }
 
         BusyIndicator {
@@ -69,9 +71,9 @@ Item {
 
             onStatusChanged: {
                 if (img.status == Image.Ready && !first) {
-                    x = (flick.width - width) / 2;
-                    y = (flick.height - height) / 2;
-                    first = true;
+                    x = (flick.width - width) / 2
+                    y = (flick.height - height) / 2
+                    first = true
                 }
             }
 
@@ -96,14 +98,14 @@ Item {
                     targetTransformAroundCursor: false
 
                     onWheel: event => {
-                        if (img.scale < 0.2) {
-                            img.scale = 0.2;
-                        }
+                                 if (img.scale < 0.2) {
+                                     img.scale = 0.2
+                                 }
 
-                        if (img.scale > 4) {
-                            img.scale = 4;
-                        }
-                    }
+                                 if (img.scale > 4) {
+                                     img.scale = 4
+                                 }
+                             }
                 }
 
                 HoverHandler {
@@ -155,9 +157,9 @@ Item {
 
                 onClicked: {
                     if (sourceDataMain.visible) {
-                        sourceDataMain.visible = false;
+                        sourceDataMain.visible = false
                     } else {
-                        sourceDataMain.visible = true;
+                        sourceDataMain.visible = true
                     }
                 }
             }
@@ -180,9 +182,9 @@ Item {
 
                 onClicked: {
                     if (matchingMain.visible) {
-                        matchingMain.visible = false;
+                        matchingMain.visible = false
                     } else {
-                        matchingMain.visible = true;
+                        matchingMain.visible = true
                     }
                 }
             }
@@ -205,9 +207,9 @@ Item {
 
                 onClicked: {
                     if (saveFormatMain.visible) {
-                        saveFormatMain.visible = false;
+                        saveFormatMain.visible = false
                     } else {
-                        saveFormatMain.visible = true;
+                        saveFormatMain.visible = true
                     }
                 }
             }
@@ -279,7 +281,7 @@ Item {
                 }
 
                 onClicked: {
-                    r.presenter.restartServer();
+                    r.presenter.restartServer()
                 }
             }
 
@@ -299,7 +301,7 @@ Item {
                 }
 
                 onClicked: {
-                    r.presenter.resetImage();
+                    r.presenter.resetImage()
                 }
             }
         }
@@ -344,7 +346,7 @@ Item {
                 }
 
                 onClicked: {
-                    r.presenter.save();
+                    r.presenter.save()
                 }
             }
 
@@ -364,7 +366,7 @@ Item {
                 }
 
                 onClicked: {
-                    r.presenter.back();
+                    r.presenter.back()
                 }
             }
 
@@ -400,7 +402,7 @@ Item {
                 }
 
                 onClicked: {
-                    r.presenter.next();
+                    r.presenter.next()
                 }
             }
 
@@ -417,6 +419,10 @@ Item {
                     visible: parent.hovered
                     text: qsTr("Запустить автоматическую генерацию")
                     delay: 500
+                }
+
+                onClicked: {
+                    r.presenter.startAutoGenerate()
                 }
             }
         }
@@ -463,7 +469,7 @@ Item {
 
             TapHandler {
                 onTapped: {
-                    statusList.visible = !statusList.visible;
+                    statusList.visible = !statusList.visible
                 }
             }
 

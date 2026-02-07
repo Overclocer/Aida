@@ -162,7 +162,14 @@ void Generator::taskFinished(const WSServer::TaskMessageResponse& response)
 void Generator::tasksEnd()
 {
     setLock(false, 10);
-    addMessage("Все задачи выполнены");
+    if (_isAutoGenerate)
+    {
+        save();
+    }
+    else
+    {
+        addMessage("Все задачи выполнены");
+    }
 }
 
 void Generator::handlerRequestPage(const QVector<QByteArray>& page)
@@ -421,16 +428,18 @@ void Generator::setTypeFileNameToSave(const Generator::TypeFileNameToSave& type)
     _typeFileNameToSave = type;
 }
 
-void Generator::next()
+bool Generator::next()
 {
     if (_reader->next())
     {
         addMessage("Следующие данные загружены...");
         generate();
+        return true;
     }
     else
     {
         addMessage("Следующие данные закончились");
+        return false;
     }
 }
 
@@ -490,9 +499,19 @@ void Generator::save()
                 }
                 self->setLock(false, 11);
                 self->addMessage("Сохранено");
+
+                if (self->_isAutoGenerate)
+                {
+                    self->next();
+                }
             },
             Qt::QueuedConnection);
     });
+}
+
+void Generator::startAutoGenerate()
+{
+    _isAutoGenerate = true;
 }
 
 void Generator::generate()
