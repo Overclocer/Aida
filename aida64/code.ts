@@ -5,6 +5,7 @@ enum TypeMessage {
     RequestNodes = 0x02,
     SendText = 0x03,
     SendImg = 0x04,
+    SendTextColor = 0x05,
 }
 
 const DELIMITER = 0xFF;
@@ -277,6 +278,49 @@ async function setImage(decoded: Uint8Array[]) {
 }
 
 
+async function setTextColor(decoded: Uint8Array[]) {
+    let result = "";
+
+    if (decoded.length < 3) {
+        result = "Недостаточно данных для установки цвета текста";
+        console.error(result);
+        figma.ui.postMessage({ type: "sendTextColor", result: encode([stringToUtf8Bytes(result)]) });
+        return;
+    }
+
+    const nodeName = utf8BytesToString(decoded[1]);
+    const hexColor = utf8BytesToString(decoded[2]);
+
+    const hexRegex = /^#[0-9A-Fa-f]{6}$/;
+    if (!hexRegex.test(hexColor)) {
+        result = "Неверный формат цвета: " + hexColor + ". Ожидается #RRGGBB";
+        console.error(result);
+        figma.ui.postMessage({ type: "sendTextColor", result: encode([stringToUtf8Bytes(result)]) });
+        return;
+    }
+
+    const r = parseInt(hexColor.slice(1, 3), 16) / 255;
+    const g = parseInt(hexColor.slice(3, 5), 16) / 255;
+    const b = parseInt(hexColor.slice(5, 7), 16) / 255;
+
+    const nodes = figma.currentPage.findAll(
+        n => n.type === "TEXT" && n.name === nodeName
+    ) as TextNode[];
+
+    if (!nodes.length) {
+        result = "Не найдены текстовые ноды с именем: " + nodeName;
+        console.error(result);
+    } else {
+        for (const node of nodes) {
+            node.fills = [{ type: "SOLID", color: { r, g, b } }];
+        }
+        result = `Цвет ${hexColor} установлен на "${nodeName}"`;
+        console.log(result);
+    }
+
+    figma.ui.postMessage({ type: "sendTextColor", result: encode([stringToUtf8Bytes(result)]) });
+}
+
 /* Обработчик сообщений от UI */
 figma.ui.onmessage = (msg) => {
     if (msg.type === "wsMessage") {
@@ -308,6 +352,9 @@ figma.ui.onmessage = (msg) => {
                 break;
             case TypeMessage.SendImg:
                 setImage(decodedMessages);
+                break;
+            case TypeMessage.SendTextColor:
+                setTextColor(decodedMessages).catch(err => console.error(err));
                 break;
             default:
                 console.log("Неизвестный тип сообщения:", typeByte);

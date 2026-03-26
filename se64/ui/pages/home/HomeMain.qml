@@ -59,4 +59,53 @@ Item {
         height: Dark64.sizeBorder
         color: Dark64.colorBorder
     }
+
+    Column {
+        anchors {
+            top: toolbar.bottom
+            left: parent.left
+            right: parent.right
+            margins: 10
+            topMargin: 20
+        }
+        spacing: 10
+
+        InputBlock64 {
+            width: parent.width
+            title: "Имя ноды"
+            description: "Имя текстовой ноды в Figma"
+
+            TextField64 {
+                id: nodeNameField
+                Layout.fillWidth: true
+                placeholderText: "Title"
+            }
+        }
+
+        InputBlock64 {
+            width: parent.width
+            title: "Цвет текста"
+            description: "Цвет заливки текста в формате #RRGGBB"
+
+            TextField64 {
+                id: colorField
+                Layout.fillWidth: true
+                placeholderText: "#FFFFFF"
+                maximumLength: 7
+                validator: RegularExpressionValidator {
+                    regularExpression: /^#[0-9A-Fa-f]{0,6}$/
+                }
+            }
+        }
+
+        Button64 {
+            width: parent.width
+            text: qsTr("Применить цвет")
+            backgroundColor: Dark64.colorHighlighted
+            enabled: nodeNameField.text.length > 0 && colorField.text.length === 7
+            onClicked: {
+                r.presenter.setTextColor(nodeNameField.text, colorField.text)
+            }
+        }
+    }
 }

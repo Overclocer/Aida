@@ -1,5 +1,28 @@
 #include "pluginserver.h"
 
+namespace
+{
+constexpr quint8 DELIMITER = 0xFF;
+constexpr quint8 ESC = 0xFE;
+
+QByteArray encodeElements(const QList<QByteArray>& elements)
+{
+    QByteArray result;
+    for (const auto& el : elements)
+    {
+        for (const auto b : el)
+        {
+            const auto ub = static_cast<quint8>(b);
+            if (ub == DELIMITER || ub == ESC)
+                result.append(static_cast<char>(ESC));
+            result.append(b);
+        }
+        result.append(static_cast<char>(DELIMITER));
+    }
+    return result;
+}
+} // namespace
+
 using namespace Aida;
 
 PluginServer::PluginServer(QObject* parent) : QObject{parent}
@@ -40,6 +63,22 @@ void PluginServer::close()
 {
     _pluginServer->close();
     delete _pluginClient;
+}
+
+void PluginServer::sendTextColor(const QString& nodeName, const QString& hexColor)
+{
+    if (_pluginClient == nullptr)
+    {
+        qWarning() << "sendTextColor: plugin client not connected";
+        return;
+    }
+
+    const QByteArray typeTag(1, static_cast<char>(0x05));
+    const QByteArray nameBytes = nodeName.toUtf8();
+    const QByteArray colorBytes = hexColor.toUtf8();
+
+    const QByteArray message = encodeElements({typeTag, nameBytes, colorBytes});
+    _pluginClient->sendBinaryMessage(message);
 }
 
 bool PluginServer::isOpened() const

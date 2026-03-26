@@ -23,6 +23,7 @@ class PluginServer : public QObject
 
     std::optional<QString> open();
     void close();
+    void sendTextColor(const QString& nodeName, const QString& hexColor);
 
     bool isOpened() const;
     bool isConnected() const;

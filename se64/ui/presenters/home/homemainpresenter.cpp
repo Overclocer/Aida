@@ -43,3 +43,8 @@ void HomeMainPresenter::next()
 void HomeMainPresenter::autoGenerate()
 {
 }
+
+void HomeMainPresenter::setTextColor(const QString& nodeName, const QString& hexColor)
+{
+    _pluginServer.sendTextColor(nodeName, hexColor);
+}

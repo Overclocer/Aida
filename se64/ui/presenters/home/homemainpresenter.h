@@ -25,6 +25,7 @@ class HomeMainPresenter : public QObject
     Q_INVOKABLE void regenerate();
     Q_INVOKABLE void next();
     Q_INVOKABLE void autoGenerate();
+    Q_INVOKABLE void setTextColor(const QString& nodeName, const QString& hexColor);
 
   private:
     PluginServer& _pluginServer;
